@@ -5047,6 +5047,11 @@ const GROUPS={jour:["jour","accueil"],rev:["entrainement","fiches","carnet"],exa
 const SUB={rev:[["entrainement","Par chapitre"],["fiches","Fiches"],["carnet","Carnet d'erreurs"]],exa:[["examen","Examens blancs"],["oral","Oral"],["ecrit","Écrits"]],plus:[["stats","Progression"],["questions","Mes questions et synchro"],["format","Le concours"]]};
 const grpOf=v=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(v))||"jour";
 V.plus=()=>V.stats();
+const APP_VER="13/12/2026 à 20h30";
+function verCard(){const sw="serviceWorker" in navigator&&location.protocol==="https:";return `<section class="card" style="margin-top:22px"><h3 style="margin-top:0">Version de l'appli</h3><p class="muted" style="margin:0 0 10px">Version du ${APP_VER}. L'appli se met à jour seule à l'ouverture.</p>${sw?`<button class="sec" data-act="forceupd">Forcer la mise à jour</button>`:""}</section>`}
+{const o=V.stats;V.stats=()=>o()+verCard();}
+async function forceUpd(){try{toast("Mise à jour…")}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+"?v="+Date.now()+location.hash)}
+document.addEventListener("click",e=>{if(e.target.closest('[data-act=forceupd]'))forceUpd()});
 for(const[g,l]of Object.entries(SUB))l.forEach(([v])=>{const f=V[v==="stats"?"stats":v];if(!f)return;const wrap=()=>{const cur=(location.hash||"#").slice(1)||v;return `<div class="subnav" role="tablist">${l.map(([x,t])=>`<a href="#${x}" class="${(cur===x||(cur==="plus"&&x==="stats"))?"on":""}">${t}</a>`).join("")}</div>`+f()};if(v==="stats"){const S0=V.stats;V.stats=()=>{const cur=(location.hash||"#").slice(1);return `<div class="subnav">${l.map(([x,t])=>`<a href="#${x}" class="${(cur===x||((cur==="plus"||cur==="stats")&&x==="stats"))?"on":""}">${t}</a>`).join("")}</div>`+S0()};V.plus=()=>V.stats()}else V[v]=wrap});
 route=function(){if(run){draw();return}const v=(location.hash||"#jour").slice(1);const f=V[v]||V.jour;$("app").innerHTML=f();const g=grpOf(V[v]?v:"jour");
  document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.g===g))};
@@ -5082,7 +5087,7 @@ document.addEventListener("keydown",ev=>{if(ev.key==="Escape")$("zmodal").classL
 
 checkBadges();
 route();
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let rl=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=1;if(document.body.classList.contains("inrun")){try{toast("Nouvelle version disponible à la prochaine ouverture.")}catch(e){}}else location.reload()})}
 }
 </script>
 </body>
