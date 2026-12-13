@@ -1899,7 +1899,7 @@ function draw(){const app=$("app");if(run.fin){app.innerHTML=results();return}
   <div class="row">${run.end?`<span class="timer" id="tm">${fmt(run.end-Date.now())}</span>`:""}<button class="sec" data-act="quit">${exam?"Abandonner":"Terminer"}</button></div></div>
   <p class="qtext">${esc(q.q)}${exam?`<br><span class="muted">Une ou plusieurs réponses</span>`:multi?`<br><span class="muted">Plusieurs réponses possibles</span>`:""}</p>
   <div class="opts">${it.ord.map((ci,k)=>{let c="opt";if(it.sel.includes(ci))c+=" sel";if(it.done){if(q.a.includes(ci))c+=" good";else if(it.sel.includes(ci))c+=" bad"}return `<button class="${c}" data-act="opt" data-c="${ci}" ${it.done?"disabled":""}><span class="k">${String.fromCharCode(65+k)}</span><span>${esc(q.c[ci])}</span></button>`}).join("")}</div>
-  ${it.done?`<div class="expl ${ok?"ok":"ko"}"><b>${ok?"Bonne réponse.":"Réponse incorrecte."}</b> ${esc(q.e||"")}${q.src?`<br><span class="muted">Source : ${esc(q.src)}</span>`:""}${FICHES[q.code]?`<br><button class="ghost" data-act="fiche" data-c="${esc(q.code)}" style="padding-left:0">${ok?"Fiche":"Revoir la fiche"} ${esc(q.code)} · ${esc(CH[q.code]?.n||"")}</button>`:""}</div>`:""}
+  ${it.done?`<div class="expl ${ok?"ok":"ko"}">${FLAG("question",q.id,q.code+" : "+q.q.slice(0,90))}<b>${ok?"Bonne réponse.":"Réponse incorrecte."}</b> ${esc(q.e||"")}${q.src?`<br><span class="muted">Source : ${esc(q.src)}</span>`:""}${FICHES[q.code]?`<br><button class="ghost" data-act="fiche" data-c="${esc(q.code)}" style="padding-left:0">${ok?"Fiche":"Revoir la fiche"} ${esc(q.code)} · ${esc(CH[q.code]?.n||"")}</button>`:""}</div>`:""}
   <div class="row" style="margin-top:18px">
    ${run.i>0&&exam?`<button class="sec" data-act="prev">Précédente</button>`:""}
    ${!exam&&!it.done?`<button data-act="check" ${it.sel.length?"":"disabled"}>Valider</button>`:""}
@@ -1924,7 +1924,7 @@ function results(){const exam=run.mode==="exam";const by={};run.items.forEach(it
   :`<div class="score">${run.ok}<span style="font-size:.4em">/${nq}</span></div><p>bonnes réponses.</p>`}
   <div class="row"><button data-act="home">Retour à l'accueil</button>${run.items.some(it=>!same(it.sel,it.q.a)&&(exam||it.done))?`<button class="sec" data-act="redo">Refaire les erreurs</button>`:""}</div></section>
   <section class="card">${(()=>{const bm={};Object.entries(by).forEach(([c,[o,n]])=>{const m=CH[c]?.m||"autre";bm[m]=bm[m]||[0,0];bm[m][0]+=o;bm[m][1]+=n});const e=Object.entries(bm).filter(([,v])=>v[1]);return exam&&e.length>1?`<h3>Note par partie</h3><div class="kpis" style="margin-bottom:16px">${e.map(([m,[o,n]])=>`<div class="kpi"><b>${(o/n*20).toFixed(1).replace(".",",")}</b><span>${esc(MATN[m]||m)} /20</span></div>`).join("")}</div>`:""})()}<h3>Par chapitre</h3>${Object.entries(by).filter(([,v])=>v[1]).map(([c,[o,n]])=>{const p=Math.round(o/n*100);return `<div class="mrow"><span>${esc(c)} <span class="muted">${esc(CH[c]?.n||"")}</span></span>${barH(p)}<small>${o}/${n}</small></div>`}).join("")}</section></div>
-  ${exam?`<h2>Correction</h2><div class="list">${run.items.map((it,k)=>{const g=same(it.sel,it.q.a);return `<div class="item"><div class="row"><b>${k+1}. ${g?"✔":it.sel.length?"✘":"Sans réponse"}</b><span class="tag">${esc(it.q.code)}</span></div><p style="margin:6px 0;font-weight:600;white-space:pre-wrap">${esc(it.q.q)}</p><p style="margin:0">${it.q.c.map((c,i)=>`<span style="${it.q.a.includes(i)?"color:var(--ok);font-weight:600":it.sel.includes(i)?"color:var(--ko);text-decoration:line-through":""}">${esc(c)}</span>`).join(" · ")}</p>${it.q.e?`<p class="muted" style="margin:6px 0 0">${esc(it.q.e)}${!g&&FICHES[it.q.code]?` <button class="ghost" data-act="fiche" data-c="${esc(it.q.code)}">Revoir la fiche</button>`:""}</p>`:""}</div>`}).join("")}</div>`:""}`}
+  ${exam?`<h2>Correction</h2><div class="list">${run.items.map((it,k)=>{const g=same(it.sel,it.q.a);return `<div class="item"><div class="row"><b>${k+1}. ${g?"✔":it.sel.length?"✘":"Sans réponse"}</b><span class="tag">${esc(it.q.code)}</span></div><p style="margin:6px 0;font-weight:600;white-space:pre-wrap">${esc(it.q.q)}</p><p style="margin:0">${it.q.c.map((c,i)=>`<span style="${it.q.a.includes(i)?"color:var(--ok);font-weight:600":it.sel.includes(i)?"color:var(--ko);text-decoration:line-through":""}">${esc(c)}</span>`).join(" · ")}</p>${it.q.e?`<p class="muted" style="margin:6px 0 0">${esc(it.q.e)}${!g&&FICHES[it.q.code]?` <button class="ghost" data-act="fiche" data-c="${esc(it.q.code)}">Revoir la fiche</button>`:""}${FLAG("question",it.q.id,it.q.code+" : "+it.q.q.slice(0,90))}</p>`:""}</div>`}).join("")}</div>`:""}`}
 function endRun(){clearInterval(timerI);run=null;$("nav").classList.remove("hide")}
 
 /* ---------- ui ---------- */
@@ -4950,6 +4950,29 @@ if(SB_ON){
  if(sbCode){sbStatus("Synchronisation…");sbPull()}else sbStatus("Progression enregistrée sur cet appareil. Reliez vos appareils dans « Mes questions » pour la synchroniser.");
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&sbCode)sbPull()});
 }
+
+/* ---------- signaler une erreur (discret) ---------- */
+const FLAG=(kind,target,label)=>`<button class="flag" data-act="rep" data-k="${kind}" data-t="${esc(target)}" data-l="${esc(label)}" title="Signaler une erreur" aria-label="Signaler une erreur"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 15V2m0 0h8l-1.6 3L11 8H3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>`;
+document.head.insertAdjacentHTML("beforeend",`<style>.flag{background:none;border:0;color:var(--mute);opacity:.55;padding:6px;min-height:0;min-width:0;line-height:0;cursor:pointer;border-radius:6px}.flag:hover,.flag:focus-visible{opacity:1}.expl{position:relative;padding-right:34px}.expl>.flag{position:absolute;top:2px;right:2px}.sv{position:relative}.sv>.flag{position:absolute;top:2px;right:2px}</style>`);
+document.body.insertAdjacentHTML("beforeend",`<div class="modal" id="rmodal" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="card"><h3 id="rT">Signaler une erreur</h3><p class="muted" id="rL" style="margin-top:0"></p><label for="rM">Qu'est-ce qui ne va pas ?</label><textarea id="rM" maxlength="1000" style="min-height:90px" placeholder="Ex. : la bonne réponse devrait être B, car…"></textarea><div class="row" style="margin-top:12px"><button data-act="repsend">Envoyer</button><button class="sec" data-act="repno">Annuler</button></div></div></div>`);
+let repCtx=null;
+const repRpc=async(fn,body)=>{if(typeof rpc==="function"&&typeof SB_ON!=="undefined"&&SB_ON)return rpc(fn,body);return undefined};
+async function repSend(){const msg=$("rM").value.trim();if(msg.length<3){toast("Écrivez une phrase");return}
+ const r={t:Date.now(),kind:repCtx.k,target:repCtx.t,label:repCtx.l,msg,status:"new"};S.reports=S.reports||[];
+ try{const id=await repRpc("add_report",{p_target:repCtx.t,p_kind:repCtx.k,p_msg:msg,p_ver:repCtx.l.slice(0,200)});if(id)r.id=id}catch(e){console.warn(e)}
+ if(!r.id&&db&&uid){r.lid="r"+Date.now().toString(36);try{await db.doc("data/users/"+uid+"/lists/reports/"+r.lid).set({t:r.t,kind:r.kind,target:r.target,label:r.label,msg,status:"new"})}catch(e){console.warn(e)}}
+ S.reports.push(r);save();$("rmodal").classList.remove("on");toast(r.id||r.lid?"Merci, c'est noté : la correction arrivera sous 24 h":"Merci, c'est noté sur cet appareil")}
+async function repCheck(){const P=(S.reports||[]).filter(r=>r.status!=="done");if(!P.length)return;let done=[];
+ try{const ids=P.filter(r=>r.id).map(r=>r.id);if(ids.length){const l=await repRpc("get_reports",{p_ids:ids});(l||[]).forEach(x=>{if(x.status==="done"){const r=P.find(y=>y.id===x.id);if(r){r.status="done";r.reply=x.reply;done.push(r)}}})}}catch(e){console.warn(e)}
+ try{if(db&&uid)for(const r of P.filter(r=>r.lid)){const s=await db.doc("data/users/"+uid+"/lists/reports/"+r.lid).get();if(s.exists&&s.data().status==="done"){r.status="done";r.reply=s.data().reply;done.push(r)}}}catch(e){console.warn(e)}
+ if(done.length){save();setTimeout(()=>toast("Corrigé, merci ! "+(done.length>1?done.length+" signalements traités":(done[0].reply||"").slice(0,90))),1200)}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="rep"){ev.stopPropagation();repCtx={k:b.dataset.k,t:b.dataset.t,l:b.dataset.l};$("rL").textContent=b.dataset.l;$("rM").value="";$("rmodal").classList.add("on");$("rM").focus()}
+ else if(a==="repno"){$("rmodal").classList.remove("on")}else if(a==="repsend"){repSend()}},true);
+/* drapeaux sur les schémas et dans l'en-tête des fiches */
+for(const[k,v]of Object.entries(SCHEMAS))if(v.length&&FICHES[k])FICHES[k]=FICHES[k].replace(/<figure class="sv">([\s\S]*?)<figcaption>([^<]*)<\/figcaption><\/figure>/g,(m,body,cap)=>`<figure class="sv">${FLAG("schema",k+" : "+cap,"Schéma "+k+" : "+cap)}${body}<figcaption>${cap}</figcaption></figure>`);
+{const of=openFiche;openFiche=c=>{of(c);const h=$("fT");if(h&&FICHES[c]&&!h.parentNode.querySelector(".flag"))h.insertAdjacentHTML("afterend",FLAG("fiche",c,"Fiche "+c+" : "+(CH[c]?.n||"")));else if(h){const f=h.parentNode.querySelector(".flag");f.dataset.t=c;f.dataset.l="Fiche "+c+" : "+(CH[c]?.n||"")}}}
+setTimeout(repCheck,2500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")repCheck()});
 
 checkBadges();
 route();
