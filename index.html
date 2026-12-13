@@ -2042,6 +2042,155 @@ SB7:`<ul><li>Pharmacocinétique : absorption, distribution, métabolisme (foie),
 SB8:`<ul><li>Pictogrammes SGH : inflammable, toxique, corrosif, CMR (cancérogène, mutagène, reprotoxique), dangereux pour l'environnement.</li><li>Fiches de données de sécurité ; étiquetage.</li><li>Équipements de protection : blouse, gants adaptés, lunettes, hotte chimique, poste de sécurité microbiologique.</li><li>Déchets : DASRI (risques infectieux), déchets chimiques triés, objets piquants-coupants dans un collecteur.</li><li>Accident d'exposition au sang : laver, désinfecter, consulter sous 4 h.</li></ul>`
 };
 
+/* ---------- schémas des fiches ---------- */
+const SV=(h,body,cap,w=600)=>`<figure class="sv"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${cap}"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="af"/></marker></defs>${body}</svg><figcaption>${cap}</figcaption></figure>`;
+const tx=(x,y,s,o="")=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
+const tc=(x,y,s,o="")=>tx(x,y,s,'text-anchor="middle" '+o);
+const ln=(x1,y1,x2,y2,o="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="s" ${o}/>`;
+const ar=(x1,y1,x2,y2,o="")=>ln(x1,y1,x2,y2,'marker-end="url(#ar)" '+o);
+const ci=(x,y,r,c="c",o="")=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}" ${o}/>`;
+const rc=(x,y,w,h,c="c",o="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="${c}" ${o}/>`;
+const bx=(x,y,w,h,s,c="c",o="")=>rc(x,y,w,h,c)+tc(x+w/2,y+h/2+5,s,o);
+const pa=(d,c="s",o="")=>`<path d="${d}" class="${c}" fill="none" ${o}/>`;
+function shells(cx,cy,ne,lab){let o="";const rs=[38,60,82];let k=0;[2,8,8].forEach((cap,i)=>{if(k>=ne)return;const n=Math.min(cap,ne-k);k+=n;o+=ci(cx,cy,rs[i],"ring");for(let j=0;j<n;j++){const a=-Math.PI/2+j*2*Math.PI/n+(i*0.3);o+=ci(cx+rs[i]*Math.cos(a),cy+rs[i]*Math.sin(a),5,"e")}});return o+ci(cx,cy,24,"t")+lab}
+const SCHEMAS={
+C1:[SV(240,shells(120,110,11,tc(120,107,"11 p⁺",'class="sm b"')+tc(120,122,"12 n",'class="sm"'))+tc(120,225,"Sodium Na : Z = 11, couches 2 – 8 – 1")+
+ tx(230,40,'<tspan class="b">Noyau</tspan> : protons (+) et neutrons',"")+tx(230,62,"→ A = protons + neutrons = 23")+tx(230,95,'<tspan class="b">Électrons</tspan> (−) sur des couches :')+tx(245,117,"1re couche : 2 au maximum")+tx(245,139,"2e couche : 8 au maximum")+tx(245,161,"dernière couche = électrons de valence")+tx(230,193,"Na perd son électron de valence → Na⁺"),"Modèle de l'atome de sodium"),
+ SV(210,(()=>{let o="";const cols=[[1,"1"],[2,"2"],[13,"13"],[14,"14"],[15,"15"],[16,"16"],[17,"17"],[18,"18"]];const syms=[["H","","","","","","","He"],["Li","Be","B","C","N","O","F","Ne"],["Na","Mg","Al","Si","P","S","Cl","Ar"]];
+ syms.forEach((r,i)=>r.forEach((s,j)=>{if(!s)return;const x=60+j*62,y=30+i*42;const c=j===0&&i>0?"k":j===6?"o":j===7?"t":"c";o+=bx(x,y,54,34,s,c,'class="b"')}));
+ o+=tx(4,52,"1")+tx(4,94,"2")+tx(4,136,"3")+tc(87,180,"alcalins")+tc(459,180,"halogènes")+tc(521,200,"gaz nobles")+tc(300,18,"une ligne = une couche ; une colonne = même nombre d'électrons de valence");return o})(),"Début de la classification périodique")],
+C2:[SV(250,(()=>{let o="";
+ // H2O coudée
+ o+=ci(110,90,22,"k")+tc(110,95,"O",'class="b"')+ci(60,140,15,"c")+tc(60,145,"H")+ci(160,140,15,"c")+tc(160,145,"H")+ln(95,105,70,128)+ln(125,105,150,128)+tx(90,64,"••",'class="b"')+tx(116,64,"••",'class="b"')+tc(110,185,"H₂O : coudée, polaire")+tc(110,205,"2 doublets liants, 2 non liants");
+ // CO2 linéaire
+ o+=ci(300,100,18,"k")+tc(300,105,"O",'class="b"')+ci(370,100,18,"n")+tc(370,105,"C",'class="b"')+ci(440,100,18,"k")+tc(440,105,"O",'class="b"')+ln(318,96,352,96)+ln(318,104,352,104)+ln(388,96,422,96)+ln(388,104,422,104)+tc(370,150,"O=C=O : linéaire, apolaire")+tc(370,170,"(les deux polarités s'annulent)");
+ // CH4
+ o+=[[540,45],[500,140],[585,135],[540,160]].map(([x,y])=>ln(540,100,x,y)).join("")+ci(540,100,16,"n")+tc(540,105,"C",'class="b"')+[[540,45],[500,140],[585,135],[540,160]].map(([x,y])=>ci(x,y,11,"c")+tc(x,y+4,"H")).join("")+tc(540,200,"CH₄ : tétraédrique");
+ return o})(),"Géométrie de quelques molécules (doublets non liants : ••)"),
+ SV(150,ci(90,75,20,"k")+tc(90,80,"O",'class="b"')+ci(50,115,12,"c")+tc(50,119,"H")+ci(130,115,12,"c")+tc(130,119,"H")+ln(78,90,58,106)+ln(102,90,122,106)+
+ ci(300,75,20,"k")+tc(300,80,"O",'class="b"')+ci(260,35,12,"c")+tc(260,39,"H")+ci(340,35,12,"c")+tc(340,39,"H")+ln(288,60,268,45)+ln(312,60,332,45)+
+ ln(142,113,280,80,'stroke-dasharray="6 5" class="hi"')+tc(205,85,"liaison hydrogène",'class="hl"')+tx(380,60,"H lié à O, N ou F")+tx(380,82,"attiré par un doublet de O, N ou F")+tx(380,104,"→ l'eau bout à 100 °C",'class="b"'),"Liaison hydrogène entre deux molécules d'eau")],
+C3:[SV(250,(()=>{let o="";
+ o+=pa("M40 60 L40 170 Q40 185 55 185 L125 185 Q140 185 140 170 L140 60","s")+rc(41,100,98,84,"c",'rx="4"')+tc(90,50,"Solution mère")+tc(90,210,"C mère, prélever V mère");
+ o+=ln(250,30,250,150,'stroke-width="5" class="s"')+ci(250,100,9,"c")+ln(244,60,256,60)+tc(250,22,"pipette jaugée")+ar(150,110,230,110);
+ o+=pa("M425 120 C345 135 350 205 440 205 C530 205 535 135 455 120Z","n")+pa("M425 40 L425 120 C345 135 350 205 440 205 C530 205 535 135 455 120 L455 40","s")+ln(415,70,465,70)+tc(440,22,"fiole jaugée : V fille")+ar(270,110,350,140)+tx(470,74,"trait de jauge",'class="sm"');
+ o+=tc(300,242,"Le soluté se conserve : C mère × V mère = C fille × V fille",'class="b"');return o})(),"Dilution d'une solution")],
+C5:[SV(200,(()=>{let o="";const cols=["#e0584f","#e8743f","#ee9a3c","#f1c23c","#e9d84a","#b8d65a","#7cc46a","#55b27a","#46a3a0","#4a8fc4","#5a72c4","#6a62c0","#7a55b8","#8a4aa8","#934099"];
+ for(let i=0;i<15;i++)o+=`<rect x="${30+i*36}" y="40" width="36" height="34" fill="${cols[i]}"/>`+tc(48+i*36,92,i);
+ o+=tc(130,26,"ACIDE  [H₃O⁺] > [HO⁻]")+tc(300,26,"neutre (7)")+tc(470,26,"BASIQUE");
+ o+=tx(30,125,"pH = − log [H₃O⁺]",'class="b"')+tx(30,148,"pH − 1 ⇔ [H₃O⁺] × 10")+tx(330,125,"Estomac ≈ 2, sang ≈ 7,4")+tx(330,148,"eau de Javel ≈ 12");
+ o+=tx(30,182,"Acide fort dilué 10 fois : le pH augmente de 1");return o})(),"Échelle de pH à 25 °C"),
+ SV(135,rc(40,40,250,40,"k")+rc(290,40,270,40,"o")+tc(165,66,"AH prédomine",'class="b"')+tc(425,66,"A⁻ prédomine",'class="b"')+ln(290,30,290,92,'stroke-width="3"')+tc(290,125,"à pH = pKa : [AH] = [A⁻]")+ar(40,100,560,100)+tx(545,118,"pH")+tc(165,22,"pH < pKa")+tc(425,22,"pH > pKa"),"Diagramme de prédominance d'un couple acide/base")],
+C6:[SV(300,(()=>{let o="";
+ o+=pa("M40 110 L40 220 L200 220 L200 110")+rc(41,150,158,69,"n",'rx="0"')+pa("M400 110 L400 220 L560 220 L560 110")+rc(401,150,158,69,"c",'rx="0"');
+ o+=`<rect x="100" y="70" width="22" height="130" class="z"/><rect x="478" y="70" width="22" height="130" class="cu"/>`;
+ o+=pa("M170 150 L170 100 L430 100 L430 150","bridge")+tc(300,88,"pont salin (ions)");
+ o+=pa("M111 70 L111 30 L489 30 L489 70")+ar(200,30,400,30,'class="hi"')+tc(300,22,"électrons : de − vers +",'class="hl"');
+ o+=tc(111,245,"Zn → Zn²⁺ + 2 e⁻")+tc(489,245,"Cu²⁺ + 2 e⁻ → Cu")+tc(60,60,"pôle −",'class="b"')+tc(540,60,"pôle +",'class="b"')+tc(111,268,"anode : oxydation",'class="sm"')+tc(489,268,"cathode : réduction",'class="sm"');
+ return o})(),"Pile Daniell zinc / cuivre")],
+C7:[SV(220,ar(60,190,560,190)+ar(60,190,60,20)+tx(540,210,"t")+tx(20,30,"x")+pa("M60 190 C120 60 220 45 540 40","hi2",'stroke-width="3"')+ln(60,40,560,40,'stroke-dasharray="5 5"')+tx(70,34,"x max")+ln(60,115,160,115,'stroke-dasharray="5 5"')+ln(160,115,160,190,'stroke-dasharray="5 5"')+tx(66,110,"x max / 2")+tc(160,207,"t½")+tx(260,120,"Pente de la tangente = vitesse")+tx(260,142,"la vitesse diminue quand les réactifs s'épuisent")+tx(260,164,"plus chaud ou catalyseur → courbe plus raide"),"Avancement au cours du temps et temps de demi-réaction")],
+C8:[SV(230,ar(60,200,560,200)+ar(60,200,60,20)+tx(545,220,"t")+tx(70,22,"N")+pa("M60 40 C130 120 200 150 260 160 C340 175 440 188 550 193","hi2",'stroke-width="3"')+
+ [[40,"N₀"],[120,"N₀/2"],[160,"N₀/4"]].map(([y,l])=>ln(60,y,y===40?60:y===120?135:260,y,'stroke-dasharray="5 5"')+tx(8,y+5,l)).join("")+ln(135,120,135,200,'stroke-dasharray="5 5"')+ln(260,160,260,200,'stroke-dasharray="5 5"')+tc(135,217,"t½")+tc(260,217,"2 t½")+tx(310,80,"Après n demi-vies : N₀ / 2ⁿ")+tx(310,104,"N(t) = N₀ e^(−λt)   t½ = ln 2 / λ"),"Décroissance radioactive"),
+ SV(165,tx(20,30,"α : noyau d'hélium ⁴₂He")+tx(20,55,"β⁻ : électron (un neutron → proton)")+tx(20,80,"γ : photon très énergétique")+rc(330,15,30,110,"t")+rc(410,15,30,110,"n")+rc(490,15,30,110,"s2")+tc(345,148,"papier")+tc(425,148,"aluminium")+tc(505,148,"plomb")+ar(290,30,328,30)+ar(290,55,408,55)+ar(290,80,488,80)+tx(20,112,"plus pénétrant → écran plus épais",'class="sm b"'),"Rayonnements et écrans")],
+C10:[SV(240,(()=>{let o="";o+=rc(40,20,150,200,"n",'rx="2"')+ln(40,190,190,190)+tx(195,194,"dépôt",'class="sm"')+ln(40,45,190,45,'stroke-dasharray="5 5"')+tx(195,49,"front de l'éluant",'class="sm"');
+ o+=ci(80,190,5,"k")+ci(80,110,8,"k")+ci(80,150,7,"t")+ci(150,190,5,"o")+ci(150,110,8,"o")+tc(80,210,"A",'class="sm"')+tc(150,210,"réf.",'class="sm"');
+ o+=ar(120,190,120,113,'class="hi"')+tx(126,155,"d",'class="hl"')+ar(25,190,25,48)+tx(8,120,"D");
+ o+=tx(300,60,"Rf = d / D  (distance de la tache /",'')+tx(300,82,"distance parcourue par l'éluant)")+tx(300,120,"Même Rf que la référence, dans les mêmes")+tx(300,142,"conditions → même espèce chimique.")+tx(300,180,"Ici, A est un mélange (2 taches) qui")+tx(300,202,"contient l'espèce de référence.");return o})(),"Chromatographie sur couche mince (CCM)"),
+ SV(220,ar(60,190,330,190)+ar(60,190,60,20)+tx(310,210,"C (mol/L)")+tx(10,30,"A")+ln(60,190,300,50,'class="hi2" stroke-width="3"')+[[100,167],[140,143],[180,120],[220,97],[260,73]].map(([x,y])=>ci(x,y,4,"e")).join("")+ln(60,130,163,130,'stroke-dasharray="5 5"')+ln(163,130,163,190,'stroke-dasharray="5 5"')+tx(20,134,"A mes.")+tc(163,207,"C cherchée")+
+ tx(360,60,"A = ε × ℓ × C",'class="b"')+tx(360,85,"droite passant par 0")+tx(360,110,"mesurer à λ max")+tx(360,135,"couleur vue = couleur")+tx(360,155,"complémentaire de celle absorbée"),"Loi de Beer-Lambert et droite d'étalonnage")],
+/* ---- biologie ---- */
+B1:[SV(280,(()=>{let o="";o+=`<ellipse cx="300" cy="140" rx="185" ry="120" class="n" stroke-width="2.5"/>`;
+ o+=ci(300,140,50,"c")+ci(312,128,14,"t");
+ o+=`<ellipse cx="200" cy="85" rx="38" ry="18" class="k"/>`+pa("M170 85 Q182 72 192 88 Q202 100 212 82 Q222 72 230 86","s");
+ o+=`<ellipse cx="400" cy="205" rx="38" ry="18" class="k"/>`+pa("M370 205 Q382 192 392 208 Q402 220 412 202 Q422 192 430 206","s");
+ o+=pa("M365 85 q15 -8 30 0 q15 8 30 0 M365 100 q15 -8 30 0 q15 8 30 0 M365 115 q15 -8 30 0 q15 8 30 0","s")+[0,1,2,3,4].map(i=>ci(367+i*14,79,2.5,"e")).join("");
+ o+=pa("M190 180 q25 -10 50 0 M195 194 q20 -8 40 0 M200 208 q15 -6 30 0","s",'stroke-width="3"');
+ const L=(x1,y1,x2,y2,t,end)=>ln(x1,y1,x2,y2,'class="m2"')+tx(x2+(end?-6:6),y2+5,t,end?'text-anchor="end" class="sm b"':'class="sm b"');
+ o+=L(270,150,110,150,"Noyau (ADN)",1)+L(200,85,110,50,"Mitochondrie",1)+L(215,195,110,230,"Appareil de Golgi",1)+L(312,128,490,30,"Nucléole")+L(410,100,505,95,"Réticulum")+L(410,100,505,95,"")+tx(511,111,"+ ribosomes",'class="sm"')+L(400,205,505,215,"Mitochondrie")+L(470,175,505,165,"Membrane");
+ return o})(),"Cellule animale (eucaryote)"),
+ SV(200,(()=>{let o="";const P=(x,t,d,draw)=>rc(x,20,130,130,"n")+draw+tc(x+65,170,t,'class="b"')+tc(x+65,190,d,'class="sm"');
+ const chr=(x,y,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})">${pa("M-4 -14 L4 14 M4 -14 L-4 14","k2",'stroke-width="5"')}</g>`;
+ o+=P(10,"Prophase","chromosomes condensés",ci(75,85,45,"c")+chr(60,70,10)+chr(90,95,-20)+chr(70,105,40));
+ o+=P(160,"Métaphase","alignés à l'équateur",ln(225,30,225,140,'stroke-dasharray="4 4"')+chr(225,55)+chr(225,85)+chr(225,115)+ln(170,85,280,85,'class="m2"'));
+ o+=P(310,"Anaphase","chromatides séparées",[55,85,115].map(y=>pa(`M345 ${y-6} l-10 6 l10 6 M405 ${y-6} l10 6 l-10 6`,"k2",'stroke-width="4"')).join("")+ar(360,85,330,85)+ar(390,85,420,85));
+ o+=P(460,"Télophase","2 cellules identiques",ci(525,50,26,"c")+ci(525,120,26,"c")+ln(470,85,580,85,'stroke-width="2"'));
+ return o})(),"Les 4 phases de la mitose (2n → 2 cellules 2n)"),
+ SV(200,(()=>{let o="";o+=ci(60,100,38,"c")+tc(60,105,"2n",'class="b"')+ar(100,100,170,60)+ar(100,100,170,140)+ci(200,55,28,"c")+ci(200,145,28,"c")+tc(200,60,"n")+tc(200,150,"n")+
+ [[55,28],[55,78],[145,125],[145,175]].map(([y,y2])=>ar(230,y,320,y2)+ci(345,y2,22,"o")+tc(345,y2+5,"n")).join("")+
+ tc(135,195,"Méiose I : séparation des paires",'class="sm"')+tc(285,195,"Méiose II",'class="sm"')+
+ tx(390,60,"4 cellules haploïdes (n)",'class="b"')+tx(390,85,"toutes différentes :")+tx(390,110,"• crossing-over (prophase I)")+tx(390,135,"• répartition au hasard")+tx(390,155,"   des paires (anaphase I)");return o})(),"Méiose : formation des gamètes")],
+B2:[SV(250,(()=>{let o="";const pairs=[["A","T"],["G","C"],["T","A"],["C","G"],["A","T"],["G","C"]];
+ o+=pa("M60 20 Q30 125 60 230","s",'stroke-width="4"')+pa("M240 20 Q270 125 240 230","s",'stroke-width="4"');
+ pairs.forEach(([a,b],i)=>{const y=40+i*35;o+=rc(70,y-12,75,24,a==="A"||a==="T"?"k":"o")+tc(107,y+5,a,'class="b"')+rc(155,y-12,75,24,b==="A"||b==="T"?"k":"o")+tc(192,y+5,b,'class="b"')+tc(150,y+5,(a==="G"||a==="C")?"⋮⋮":"⋮",'class="sm"')});
+ o+=tc(60,15,"5'")+tc(240,15,"3'")+tc(60,248,"3'")+tc(240,248,"5'");
+ o+=tx(300,50,"A s'apparie avec T (2 liaisons H)")+tx(300,75,"G s'apparie avec C (3 liaisons H)")+tx(300,110,"Brins antiparallèles (5'→3' / 3'→5')")+tx(300,145,"Réplication semi-conservative :")+tx(300,167,"chaque nouvelle molécule garde")+tx(300,189,"un brin ancien et un brin neuf");return o})(),"Structure de l'ADN"),
+ SV(230,(()=>{let o="";o+=`<ellipse cx="150" cy="115" rx="135" ry="100" class="c"/>`+tc(150,30,"NOYAU",'class="b"');
+ o+=bx(60,60,180,36,"ADN (gène)","n",'class="b"')+ar(150,98,150,140)+tx(158,125,"transcription",'class="sm b"')+bx(70,145,160,34,"ARN messager","o",'class="b"');
+ o+=ar(235,165,345,165)+tx(250,155,"sort du noyau",'class="sm"');
+ o+=`<ellipse cx="410" cy="165" rx="55" ry="30" class="k"/>`+tc(410,170,"ribosome",'class="b"')+ar(410,132,410,80)+tx(418,110,"traduction",'class="sm b"')+bx(330,40,160,36,"Protéine","t",'class="b"');
+ o+=tx(330,215,"1 codon = 3 nucléotides = 1 acide aminé",'class="sm"')+tx(20,225,"Dans l'ARN, U remplace T",'class="sm"');return o})(),"De l'ADN à la protéine")],
+B3:[SV(220,(()=>{let o="";o+=tc(180,20,"Parent 1 : Aa",'class="b"')+tx(20,130,"Parent 2 : Aa",'class="b"');
+ o+=tc(180,52,"A")+tc(260,52,"a")+tc(110,105,"A")+tc(110,175,"a");
+ const g=[["AA","Aa"],["Aa","aa"]];g.forEach((r,i)=>r.forEach((s,j)=>o+=bx(140+j*80,65+i*70,80,70,s,s==="aa"?"k":"o",'class="b"')));
+ o+=tx(340,80,"3/4 phénotype dominant [A]")+tx(340,105,"1/4 phénotype récessif [a]")+tx(340,140,"Génotypes : 1/4 AA, 1/2 Aa, 1/4 aa")+tx(340,175,"Test-cross : croiser avec aa",'class="sm"')+tx(340,195,"pour connaître le génotype",'class="sm"');return o})(),"Échiquier de croisement Aa × Aa")],
+B4:[SV(300,(()=>{let o="";o+=bx(200,10,200,38,"Hypothalamus","c",'class="b"')+ar(300,50,300,85)+tx(308,72,"GnRH",'class="sm b"')+bx(200,88,200,38,"Hypophyse","c",'class="b"')+ar(270,128,250,170)+ar(330,128,350,170)+tx(190,155,"FSH",'class="sm b"')+tx(360,155,"LH",'class="sm b"');
+ o+=bx(200,172,200,38,"Ovaires / testicules","o",'class="b"')+ar(300,212,300,250)+bx(150,252,300,38,"Œstrogènes, progestérone, testostérone","t");
+ o+=pa("M150 270 Q40 270 40 150 Q40 30 195 29","s",'stroke-dasharray="6 5" marker-end="url(#ar)"')+pa("M150 265 Q90 250 90 180 Q90 110 195 107","s",'stroke-dasharray="6 5" marker-end="url(#ar)"')+tx(415,120,"Rétrocontrôle :",'class="sm b"')+tx(415,140,"négatif en général,",'class="sm"')+tx(415,160,"positif juste avant",'class="sm"')+tx(415,180,"l'ovulation (pic de LH)",'class="sm"');return o})(),"Axe hypothalamus – hypophyse – gonades"),
+ SV(260,(()=>{let o="";o+=ar(50,210,570,210)+[0,7,14,21,28].map(d=>tc(50+d*18,228,"J"+d)).join("");
+ o+=pa("M50 190 C150 185 220 150 290 60 C300 120 320 170 350 160 C420 140 450 150 554 195","o2",'stroke-width="3"')+pa("M50 200 C200 200 270 198 290 30 C300 198 330 200 554 200","k3",'stroke-width="3"')+pa("M50 205 C250 205 300 205 330 170 C380 110 430 110 554 200","t2",'stroke-width="3"');
+ o+=ln(302,20,302,210,'stroke-dasharray="4 4"')+tc(302,14,"ovulation",'class="b"');
+ o+=tx(60,40,"— LH (pic)",'class="k3t"')+tx(60,60,"— œstrogènes",'class="o2t"')+tx(60,80,"— progestérone (corps jaune)",'class="t2t"')+tc(170,250,"phase folliculaire",'class="sm b"')+tc(430,250,"phase lutéale",'class="sm b"');return o})(),"Cycle ovarien : hormones au fil des 28 jours")],
+B5:[SV(310,(()=>{let o="";o+=bx(20,20,140,40,"Antigène","k",'class="b"')+ar(160,40,215,40)+bx(220,20,170,40,"Cellule dendritique","c")+tx(398,45,"présente l'antigène",'class="sm"');
+ o+=ar(305,62,305,105)+bx(230,108,150,40,"LT CD4","o",'class="b"')+tx(390,133,"(auxiliaires)",'class="sm"')+tx(395,175,"interleukines : activent",'class="sm"')+tx(395,190,"",'');
+ o+=ar(270,150,150,198)+ar(340,150,440,198);
+ o+=bx(40,200,170,40,"LB → plasmocytes","t",'class="b"')+ar(125,242,125,272)+bx(40,272,170,32,"Anticorps","t");
+ o+=bx(360,200,220,40,"LT CD8 → LT cytotoxiques","o")+ar(465,242,465,272)+tc(465,292,"détruisent les cellules infectées",'class="sm"');
+ o+=pa("M225 262 L240 280 L240 300 M255 262 L240 280","s",'stroke-width="4"')+tx(262,285,"anticorps",'class="sm"');return o})(),"Réponse immunitaire adaptative"),
+ SV(150,ar(40,130,570,130)+ar(40,130,40,15)+tx(5,25,"Ac")+pa("M60 128 C90 118 110 105 140 110 C170 116 190 126 230 128","hi2",'stroke-width="3"')+pa("M300 128 C320 90 340 30 380 28 C430 26 470 70 560 100","o2",'stroke-width="3"')+tc(60,148,"1er contact")+tc(300,148,"2e contact")+tx(140,98,"faible, lente",'class="sm"')+tx(400,22,"rapide, forte : mémoire",'class="sm"'),"Réponses primaire et secondaire (principe de la vaccination)")],
+B7:[SV(230,(()=>{let o="";o+=`<rect x="30" y="50" width="230" height="110" rx="55" class="c" stroke-width="3"/>`+pa("M80 100 q20 -25 40 0 q20 25 40 0 q20 -25 40 0","k2",'stroke-width="3"')+ci(110,130,10,"t")+ci(200,75,4,"e")+ci(215,85,4,"e")+ci(205,95,4,"e")+pa("M260 105 q40 -10 60 15 q20 25 50 0","s");
+ o+=tc(145,30,"Bactérie (1 à 5 µm)",'class="b"')+tc(145,185,"ADN circulaire, plasmide, ribosomes",'class="sm"')+tc(145,203,"paroi : Gram + ou Gram −",'class="sm"')+tx(330,110,"flagelle",'class="sm"');
+ const hx=(cx,cy,r)=>{let p="";for(let i=0;i<6;i++){const a=Math.PI/3*i;p+=(i?"L":"M")+(cx+r*Math.cos(a))+" "+(cy+r*Math.sin(a))}return p+"Z"};
+ o+=ci(490,100,62,"n",'stroke-dasharray="3 3"')+pa(hx(490,100,42),"o")+pa("M470 95 q10 -15 20 0 q10 15 20 0","k2",'stroke-width="3"')+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return ln(490+62*Math.cos(a),100+62*Math.sin(a),490+72*Math.cos(a),100+72*Math.sin(a),'stroke-width="3"')}).join("");
+ o+=tc(490,22,"Virus (20 à 300 nm)",'class="b"')+tc(490,190,"ADN ou ARN, capside, ± enveloppe",'class="sm"')+tc(490,208,"se multiplie dans une cellule hôte",'class="sm"');return o})(),"Bactérie et virus (tailles non à l'échelle)"),
+ SV(200,ar(50,170,570,170)+ar(50,170,50,15)+tx(530,190,"temps")+tx(8,25,"log N")+pa("M50 150 L140 148 C170 145 180 140 190 130 L330 45 C350 35 360 33 380 33 L460 33 C480 35 500 50 560 90","hi2",'stroke-width="3"')+tc(95,190,"latence")+tc(260,190,"exponentielle")+tc(420,190,"stationnaire")+tc(530,120,"déclin")+tx(110,90,"N = N₀ × 2ⁿ",'class="b"'),"Courbe de croissance bactérienne")],
+SB1:[SV(250,(()=>{let o="";o+=ar(50,210,570,210)+ar(50,210,50,20)+tx(10,30,"°C");
+ o+=pa("M50 190 L80 190 L90 50 L170 50 L180 140 L260 140 L270 100 L370 100 L380 50 L460 50 L470 140 L520 140","hi2",'stroke-width="3"');
+ o+=tc(130,26,"95 °C : dénaturation",'class="sm b"')+tc(130,42,"(brins séparés)",'class="sm"')+tc(220,160,"50–65 °C : hybridation",'class="sm b"')+tc(220,176,"(amorces fixées)",'class="sm"')+tc(320,76,"72 °C : élongation",'class="sm b"')+tc(320,92,"(Taq polymérase)",'class="sm"')+tc(420,40,"cycle suivant",'class="sm"');
+ o+=tc(300,235,"1 cycle ≈ 2 fois plus de copies : après n cycles, 2ⁿ copies (30 cycles ≈ 1 milliard)");return o})(),"Un cycle de PCR"),
+ SV(250,(()=>{let o="";o+=rc(40,20,320,210,"n",'rx="4"')+tc(200,14,"puits (−)",'class="sm"');
+ for(let i=0;i<4;i++)o+=`<rect x="${70+i*75}" y="28" width="40" height="8" class="s2"/>`;
+ [40,65,95,130,170,205].forEach((y,i)=>o+=`<rect x="70" y="${y+15}" width="40" height="5" class="k2f"/>`+tx(10,y+21,["1500","1000","700","400","200","100"][i],'class="sm"'));
+ o+=`<rect x="145" y="102" width="40" height="6" class="k2f"/><rect x="145" y="165" width="40" height="6" class="k2f"/><rect x="220" y="130" width="40" height="6" class="k2f"/><rect x="295" y="102" width="40" height="6" class="k2f"/><rect x="295" y="165" width="40" height="6" class="k2f"/>`;
+ o+=tc(90,245,"marqueur",'class="sm"')+tc(165,245,"trace",'class="sm"')+tc(240,245,"suspect 1",'class="sm"')+tc(315,245,"suspect 2",'class="sm"');
+ o+=ar(380,40,380,220)+tx(390,40,"(+) anode")+tx(395,110,"L'ADN (−) migre vers +")+tx(395,135,"les petits fragments")+tx(395,155,"vont plus loin")+tx(395,195,"trace = suspect 2",'class="b"');return o})(),"Électrophorèse sur gel : comparaison de fragments")],
+SB2:[SV(230,(()=>{let o="";o+=tx(20,30,"Allèle 7 :",'class="b"')+[...Array(7)].map((_,i)=>bx(110+i*44,12,40,26,"GATA","o",'class="sm"')).join("");
+ o+=tx(20,70,"Allèle 9 :",'class="b"')+[...Array(9)].map((_,i)=>bx(110+i*44,52,40,26,"GATA","k",'class="sm"')).join("");
+ o+=ar(50,210,570,210)+tx(520,228,"taille");
+ o+=pa("M50 208 L200 208 L210 120 L220 208 L340 208 L350 130 L360 208 L560 208","hi2",'stroke-width="2.5"')+tc(210,112,"7")+tc(350,122,"9");
+ o+=tx(390,130,"Locus hétérozygote 7 / 9 :",'class="sm b"')+tx(390,150,"un allèle du père,",'class="sm"')+tx(390,168,"un de la mère",'class="sm"')+tx(60,120,"électrophorégramme :",'class="sm"');return o})(),"STR : le nombre de répétitions donne l'allèle")],
+SB5:[],
+M5:[SV(250,(()=>{let o="";o+=ci(40,120,6,"e")+ar(46,116,180,60)+ar(46,124,180,180)+tc(200,62,"A",'class="b"')+tc(200,186,"Ā",'class="b"')+tx(90,78,"P(A)",'class="sm"')+tx(90,172,"1 − P(A)",'class="sm"');
+ o+=ar(215,55,370,25)+ar(215,65,370,95)+ar(215,180,370,150)+ar(215,190,370,220);
+ o+=tc(390,30,"B")+tc(390,100,"B̄")+tc(390,155,"B")+tc(390,225,"B̄")+tx(260,30,'P<tspan dy="4" font-size="10">A</tspan><tspan dy="-4">(B)</tspan>','class="sm"')+tx(250,240,'P<tspan dy="4" font-size="10">Ā</tspan><tspan dy="-4">(B̄)</tspan>','class="sm"');
+ o+=tx(420,30,'P(A∩B) = P(A) × P<tspan dy="4" font-size="10">A</tspan><tspan dy="-4">(B)</tspan>','class="sm"')+tx(420,155,"P(Ā∩B)",'class="sm"')+tx(400,190,"P(B) = P(A∩B) + P(Ā∩B)",'class="sm b"');return o})(),"Arbre pondéré : multiplier le long d'un chemin, additionner les chemins")],
+M3:[SV(270,(()=>{const X=u=>300+u*55,Y=v=>200-v*45;let e="",l="";for(let u=-5;u<=1.75;u+=0.05)e+=(e?"L":"M")+X(u).toFixed(1)+" "+Y(Math.exp(u)).toFixed(1);for(let u=0.025;u<=5.2;u+=0.025)l+=(l?"L":"M")+X(u).toFixed(1)+" "+Y(Math.log(u)).toFixed(1);
+ return ar(20,200,580,200)+ar(300,265,300,10)+ln(X(-1),Y(-1),X(4.2),Y(4.2),'stroke-dasharray="4 5" class="m2"')+pa(e,"hi2",'stroke-width="3"')+pa(l,"o2",'stroke-width="3"')+ci(300,Y(1),4,"e")+tx(250,Y(1)+4,"(0 ; 1)",'class="sm"')+ci(X(1),200,4,"e")+tc(X(1),218,"(1 ; 0)",'class="sm"')+tx(215,50,"y = eˣ",'class="b"')+tx(500,Y(Math.log(4))-12,"y = ln x",'class="b"')+tx(480,30,"y = x",'class="sm"')+tx(20,40,"eˣ > 0, croissante",'class="sm"')+tx(20,60,"ln défini pour x > 0",'class="sm"')+tx(20,80,"ln(eˣ) = x",'class="sm"')})(),"Courbes de l'exponentielle et du logarithme (symétriques par rapport à y = x)")],
+M2:[SV(260,(()=>{const X=u=>70+u*90,Y=v=>200-v*20;let c="";for(let u=-0.3;u<=5.4;u+=0.05)c+=(c?"L":"M")+X(u).toFixed(1)+" "+Y((u-2)*(u-2)).toFixed(1);const a=3.6,fa=(a-2)**2,m=2*(a-2),t=u=>fa+m*(u-a);
+ return ar(30,200,570,200)+ar(X(0),240,X(0),10)+pa(c,"hi2",'stroke-width="3"')+ln(X(2.7),Y(t(2.7)),X(4.6),Y(t(4.6)),'class="o2" stroke-width="2.5"')+ci(X(a),Y(fa),5,"e")+tx(X(a)+10,Y(fa)+18,"A(a ; f(a))",'class="sm"')+tx(X(4.6)-20,Y(t(4.6))-10,"tangente : pente f'(a)",'class="sm b"')+ci(X(2),Y(0),5,"e")+tc(X(2),222,"minimum : f'(x) = 0",'class="sm"')+tx(X(0.15),245,"tangente en a : y = f'(a)(x − a) + f(a)",'class="sm"')+tx(X(0.2),178,"f' < 0 : f décroît",'class="sm"')+tx(X(2.4),40,"f' > 0 : f croît",'class="sm"')})(),"Dérivée, tangente et variations : f(x) = (x − 2)²")],
+P2:[SV(120,["Gel des lieux","Photos, relevés","Prélèvement","Scellé + étiquette","Transport","Laboratoire"].map((s,i)=>bx(6+i*99,30,90,50,"",i%2?"c":"o")+tc(51+i*99,55,s.split(" ")[0],'class="sm b"')+tc(51+i*99,71,s.split(" ").slice(1).join(" "),'class="sm"')+(i<5?ar(96+i*99,55,104+i*99,55):"")).join("")+tc(300,110,"Chaque étape est tracée (qui, quand, quoi) : c'est la chaîne de traçabilité",'class="sm"'),"De la scène au laboratoire")]
+};
+SCHEMAS.SB5=SCHEMAS.B7.slice(1);SCHEMAS.SB6=[SCHEMAS.B1[0]];SCHEMAS.B6=[SCHEMAS.B1[0]].slice(0,0);SCHEMAS.SB4=SCHEMAS.C3;SCHEMAS.M7=[];
+document.head.insertAdjacentHTML("beforeend",`<style>
+.sv{margin:14px 0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px}.sv svg{width:100%;height:auto;display:block}@media(max-width:600px){.sv{margin:12px -12px;padding:4px}.sv text{font-size:15px}.sv .sm{font-size:14px}}.sv figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+.sv text{fill:var(--ink);font:14px Inter,system-ui,sans-serif}.sv .b{font-weight:600}.sv .sm{font-size:12.5px}.sv tspan.b{font-weight:600}
+.sv svg{stroke-width:1.6}.sv .s{stroke:var(--ink);fill:none}.sv .ring{fill:none;stroke:var(--mute)}.sv .bridge{stroke:var(--mute);stroke-opacity:.35;stroke-width:12px;fill:none}.sv .af{fill:var(--ink)}
+.sv .c{fill:var(--coBg);stroke:var(--co);stroke-width:1.5}.sv .o{fill:var(--okBg);stroke:var(--ok);stroke-width:1.5}.sv .k{fill:var(--koBg);stroke:var(--ko);stroke-width:1.5}.sv .t{fill:var(--tape);stroke:#c9a640;stroke-width:1.5}
+.sv .n{fill:var(--card);stroke:var(--mute);stroke-width:1.5}.sv .e{fill:var(--co)}.sv .z{fill:#9aa3b0}.sv .cu{fill:#d08a5a}.sv .s2{fill:var(--mute)}
+.sv .hi{stroke:var(--ko);stroke-width:2.5}.sv text.hl{fill:var(--ko);font-weight:600}.sv .hi2{stroke:var(--co);fill:none}.sv .o2{stroke:var(--ok);fill:none}.sv .k2{stroke:var(--ko);fill:none}.sv .k3{stroke:var(--ko);fill:none}.sv .t2{stroke:#d9a400;fill:none}
+.sv .k2f{fill:var(--ko)}.sv .m2{stroke:var(--mute);stroke-width:1}.sv text.k3t{fill:var(--ko);font-weight:600}.sv text.o2t{fill:var(--ok);font-weight:600}.sv text.t2t{fill:#b58900;font-weight:600}
+</style>`);
+for(const[k,v]of Object.entries(SCHEMAS))if(v.length&&FICHES[k])FICHES[k]=v.join("")+FICHES[k];
+
 // Modules Oral, Français TPTS et Dossier documentaire TPPTS. Contenu original rédigé pour l'appli ; annales : corrigés seulement.
 window.MODULES = {
  "version": "2026-12-13",
