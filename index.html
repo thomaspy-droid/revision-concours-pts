@@ -4738,58 +4738,65 @@ document.addEventListener("change",ev=>{const t=ev.target;
  else if(t.dataset.g==="w"){$("wrtot").textContent=String([...document.querySelectorAll("[data-g=w]")].reduce((s,e)=>s+ +e.value,0)).replace(".",",")}});
 
 /* ---------- plan de révision (onglet Aujourd'hui) ---------- */
+const DUNOD={P1:"Le métier, le concours ; organisation de la Police nationale et de la PTS · p. 3-17 et 330-341",P2:"Acteurs des sciences forensiques, spécialités de la PTS · p. 342-356",P3:"hors Dunod (procédure pénale)",P4:"pas de fiche dédiée dans le Dunod",P5:"pas de fiche dédiée dans le Dunod (oral : p. 357-367)",
+F1:"Étude de texte : aborder, lire, répondre · p. 18-26",F2:"Étude de texte : composer · p. 27-33",F3:"Étude de texte · p. 18-33",
+M1:"Maths 1. Suites numériques · p. 38-42",M2:"Maths 2. Limites de fonctions ; 3. Dérivées, primitives · p. 43-58",M3:"Maths 4. Logarithme ; 5. Exponentielles · p. 59-66",M4:"Maths 6. Intégrales ; 7. Équations différentielles · p. 67-73",M5:"Maths 8 à 11. Statistiques, probabilités, lois à densité · p. 74-77, 80-85, 88-99",M6:"Maths 12. Prise de décision, estimation · p. 100-107",M7:"pas de fiche Dunod : exercices de l'appli",M8:"pas de fiche Dunod : exercices de l'appli",
+B1:"Biologie 1. Cycle cellulaire des cellules eucaryotes · p. 122-128",B2:"Biologie 2. Génétique moléculaire · p. 129-135",B3:"Biologie 3. Hérédité humaine · p. 136-140",B4:"Biologie 4. Appareils reproducteurs, gamétogenèse, fécondation · p. 141-144 (à compléter avec un manuel de SVT de terminale ou les cours de BTS)",B5:"Biologie 5. Organisation du système immunitaire · p. 145-150",B6:"Biologie 6. Variations génétiques et santé · p. 151-155 (à compléter avec un manuel de SVT ou les cours de BTS)",B7:"Biologie 6. Variations génétiques et santé · p. 151-155 (à compléter avec un manuel de SVT ou les cours de BTS)",
+C1:"Chimie 3. Structure de l'atome · p. 187-193",C2:"Chimie 4. Des atomes aux molécules · p. 194-207",C3:"Chimie 1. Solutions aqueuses ; 2. Solvants usuels · p. 176-186",C4:"Chimie 5. Réactions chimiques · p. 208-211",C5:"Chimie 6. Acide-base ; 15. Indicateurs colorés, pH-métrie · p. 212-224 et 287-292",C6:"Chimie 7. Oxydoréduction · p. 225-232",C7:"Chimie 8. Cinétique · p. 233-240",C8:"Chimie 9. Noyau et transformations nucléaires · p. 241-251",C9:"Chimie 10. Molécules organiques ; 11. Nomenclature · p. 252-268",C10:"Chimie 12 à 14 et 16. Analyses, spectroscopie, dosage, CCM · p. 269-286 et 293-297",
+PSY1:"Tests psychotechniques · p. 312-329",PSY2:"Tests psychotechniques · p. 312-329",PSY3:"Tests psychotechniques · p. 312-329",PSY4:"Tests psychotechniques · p. 312-329"};
+const dunod=c=>DUNOD[c]||(/^SB/.test(c)?"hors Dunod : cours de BTS ABM":"");
 const FNAME={F1:"Compréhension de texte",F2:"Composition",F3:"Langue"};
 const PLAN=[
-["2026-12-14","M7, C3","P1","Diagnostic : sciences TPTS 2022 Nord (corrigé inclus, à corriger soi-même)"],
-["2026-12-21","M7, M8, C1, B1","","Semaine allégée (fêtes)"],
-["2026-12-28","C2, B1","","Semaine allégée (fêtes)"],
-["2027-01-04","M2, C4, B2","F1",""],
-["2027-01-11","M2, C5, B2","F3, P2",""],
-["2027-01-18","M3, C5, B3","F2","Français TPTS 2022 Nord"],
-["2027-01-25","M3, C6, B3","P2","Annale blanche 1 : sujet sciences du Dunod"],
-["2027-02-01","M1, C6, B4","F2","Français : sujet du Dunod"],
-["2027-02-08","M5, C9, B5","P3","Annale blanche 2 : sujet sciences du Dunod"],
-["2027-02-15","M5, C9, B5","F1, F3",""],
-["2027-02-22","M1, C8, B7","P3","Annale blanche 3 : sciences TPTS 2023 Est"],
-["2027-03-01","M4, C10, B6","F2","Français TPTS 2023 Est"],
-["2027-03-08","M6, C7","P4","Annale blanche 4 : sujet sciences du Dunod ; inscription TPPTS (10 mars au 12 avril) en biologie"],
-["2027-03-15","Révision M2, M3","F2 + SB4","Inscription TPTS (16 mars au 19 avril)"],
-["2027-03-22","Révision C1, C3, C5","P5 + SB1","Annale blanche 5 : sciences TPTS 2024 Nord"],
-["2027-03-29","Révision B1 à B3","F2 + SB1","Français : sujet du Dunod"],
-["2027-04-05","Révision B5, M5","Présentation orale (5 min) rédigée + SB2","Annale blanche 6 : sujet sciences du Dunod ; inscription TPPTS au plus tard le 12 avril"],
-["2027-04-12","Révision C6, C9","F2 + SB3","Inscription TPTS au plus tard le 19 avril"],
-["2027-04-19","Chapitres faibles (carnet d'erreurs)","P1 à P5 en QCM + SB2","Biologie TPPTS 2024 (3 h)"],
-["2027-04-26","Chapitres faibles","F2 + SB5","Français TPTS 2024 Nord"],
-["2027-05-03","Chapitres faibles","P2 + SB6, SB8","Annale blanche 7 : sujet sciences du Dunod"],
-["2027-05-10","Tout le programme en QCM mélangé","F2","Annale blanche 8 : sciences TPTS 2023 Est refaite"],
-["2027-05-17","Fiches + carnet d'erreurs","Composition chronométrée","Annale blanche 9 : dernier sujet sciences du Dunod"],
-["2027-05-24","Fiches seulement, repos la veille","","Écrits TPTS jeudi 27 mai"],
-["2027-05-31","SB1, SB2, SB4 (les plus lourds)","SB7","Dossier documentaire TPPTS 2024 (2 h)"],
-["2027-06-07","SB3, SB5, révision","","Biologie TPPTS 2025 (3 h), puis dossier documentaire TPPTS 2022 (2 h) le dimanche"],
-["2027-06-14","Fiches de spécialité","","Écrit TPPTS mardi 15 juin, tests mercredi 16 juin"]
-].map(([d,sci,oth,sam])=>({d,sci,oth,sam,s:codesIn(sci),o:codesIn(oth)}));
+["2026-12-14","M7 (exercices de l'appli), C1 p. 187-193","","P1 : le métier, le concours p. 3-17","Diagnostic : sciences TPTS 2022 Nord (corrigé inclus ; il porte sur tout le programme, c'est voulu)"],
+["2026-12-21","M8 (appli), C2 p. 194-207, B1 p. 122-128","","","Semaine allégée (fêtes)"],
+["2026-12-28","M1 p. 38-42, C3 p. 176-186, relire B1","","","Semaine allégée (fêtes)"],
+["2027-01-04","M2 p. 43-52, C4 p. 208-211, B2 p. 129-135","","F1 : étude de texte p. 18-26",""],
+["2027-01-11","M2 p. 53-58, C5 p. 212-224","M7, C1","F3, P1 : organisation PN et PTS p. 330-341",""],
+["2027-01-18","M3 p. 62-66 (exponentielle), C5 p. 287-292, B3 p. 136-140","M8, C2, B1","F2 : composer p. 27-33","Français TPTS 2022 Nord"],
+["2027-01-25","M3 p. 59-61 (logarithme), C6 p. 225-232","M1, C3","P2 : acteurs forensiques, spécialités p. 342-356","Annale blanche 1 : examen de l'appli limité aux chapitres déjà vus (2 h)"],
+["2027-02-01","M4 p. 67-73, B4 p. 141-144","M2, C4, B2","F2","Français : entraînement Dunod p. 29"],
+["2027-02-08","M5 p. 74-77 et 80-85, C9 p. 252-260, B5 p. 145-150","M2, C5","P3 (procédure pénale, hors Dunod)","Annale blanche 2 : entraînements Dunod maths p. 78 et p. 86"],
+["2027-02-15","M5 p. 88-99, C9 p. 261-268, relire B5","M3, C5, B3","F1, F3",""],
+["2027-02-22","M6 p. 100-107, C8 p. 241-251, B7 p. 151-155","M3, C6","P3","Annale blanche 3 : sciences TPTS 2023 Est"],
+["2027-03-01","Exercices M1 et M8 (appli), C10 p. 269-282, B6 (relire p. 151-155)","M4, B4","F2","Français TPTS 2023 Est"],
+["2027-03-08","Relire M4, C7 p. 233-240, C10 p. 283-297","M5, C9, B5","P4","Annale blanche 4 : entraînements Dunod maths p. 108, chimie p. 298, biologie p. 156 (sur samedi et dimanche) ; inscription TPPTS en biologie"],
+["2027-03-15","Révision M2, M3","M5, C9","F2 + SB4","Inscription TPTS (16 mars au 19 avril)"],
+["2027-03-22","Révision C1, C3, C5","M6, C8, B7","P5 + SB1","Annale blanche 5 : sciences TPTS 2024 Nord"],
+["2027-03-29","Révision B1 à B3","C10, B6","F2 + SB1","Français : sujet 2026 du Dunod p. 382"],
+["2027-04-05","Révision B5, M5","C7, C10","Présentation orale (5 min) rédigée avec le CV p. 357-367 + SB2","Annale blanche 6 : sciences, sujet 2026 du Dunod p. 389 ; inscription TPPTS au plus tard le 12 avril"],
+["2027-04-12","Révision C6, C9","SB4","F2 + SB3","Inscription TPTS au plus tard le 19 avril"],
+["2027-04-19","Chapitres faibles (carnet d'erreurs)","SB1","P1 à P5 en QCM + SB2","Biologie TPPTS 2024 (3 h)"],
+["2027-04-26","Chapitres faibles","","F2 + SB5","Français TPTS 2024 Nord"],
+["2027-05-03","Chapitres faibles","SB2","P2 + SB6, SB8","Annale blanche 7 : examen scientifique de l'appli"],
+["2027-05-10","Tout le programme en QCM mélangé","SB3","F2","Annale blanche 8 : sciences TPTS 2023 Est refaite"],
+["2027-05-17","Fiches + carnet d'erreurs","","Composition chronométrée","Annale blanche 9 : sciences TPTS 2022 Nord refaite"],
+["2027-05-24","Fiches seulement, repos la veille","","","Écrits TPTS jeudi 27 mai"],
+["2027-05-31","SB1, SB2, SB4 (les plus lourds)","","SB7","Dossier documentaire TPPTS 2024 (2 h)"],
+["2027-06-07","SB3, SB5, révision","","","Biologie TPPTS 2025 (3 h), puis dossier documentaire TPPTS 2022 (2 h) le dimanche"],
+["2027-06-14","Fiches de spécialité","","","Écrit TPPTS mardi 15 juin, tests mercredi 16 juin"]
+].map(([d,sci,j30,oth,sam])=>({d,sci,j30,oth,sam,s:codesIn(sci),o:codesIn(oth),r:codesIn(j30)}));
 function codesIn(t){const out=[];t.replace(/\b(PSY|SB|[MCBPF])(\d+)(?:\s*à\s*\1?(\d+))?/g,(m,p,a,b)=>{for(let i=+a;i<=(b?+b:+a);i++)out.push(p+i)});return [...new Set(out)]}
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const pDate=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const dFR=(s,o={day:"numeric",month:"long"})=>pDate(s).toLocaleDateString("fr-FR",o);
 function weekIdx(t=Date.now()){const today=ymd(t);let k=-1;PLAN.forEach((w,i)=>{if(w.d<=today)k=i});if(k>=0&&(pDate(today)-pDate(PLAN[k].d))/DAY>=7)return PLAN.length;return k}
 const chipC=c=>`<span class="tag">${esc(c)} · ${esc(CH[c]?.n||FNAME[c]||"")}</span>`;
-function chapLine(c,label){const s=chapStat(c),f=FICHES[c];return `<div class="chap"><code>${c}</code><div><div>${esc(CH[c]?.n||FNAME[c]||c)}</div><div class="muted">${s.tot?`${s.seen}/${s.tot} vues${s.pct!=null?" · "+s.pct+" % (objectif 70 %)":""}`:"Pas de QCM : se travaille à l'écrit"}</div>${s.tot?barH(s.pct):""}</div><div class="row" style="justify-content:flex-end">${f?`<button class="ghost" data-act="fiche" data-c="${c}">Fiche</button>`:""}${s.tot?`<button class="sec" data-act="chap" data-c="${c}">${label||"20 QCM"}</button>`:/^F/.test(c)?`<button class="sec" data-go="ecrit">Sujets de français</button>`:""}</div></div>`}
+function chapLine(c,label){const s=chapStat(c),f=FICHES[c];return `<div class="chap"><code>${c}</code><div><div>${esc(CH[c]?.n||FNAME[c]||c)}</div>${dunod(c)?`<div class="muted" style="font-size:13px">📖 ${esc(dunod(c))}</div>`:""}<div class="muted">${s.tot?`${s.seen}/${s.tot} vues${s.pct!=null?" · "+s.pct+" % (objectif 70 %)":""}`:"Pas de QCM : se travaille à l'écrit"}</div>${s.tot?barH(s.pct):""}</div><div class="row" style="justify-content:flex-end">${f?`<button class="ghost" data-act="fiche" data-c="${c}">Fiche</button>`:""}${s.tot?`<button class="sec" data-act="chap" data-c="${c}">${label||"20 QCM"}</button>`:/^F/.test(c)?`<button class="sec" data-go="ecrit">Sujets de français</button>`:""}</div></div>`}
 function dayType(){const t=ymd(Date.now());return S.day&&S.day.d===t?S.day.t:"long"}
 function todayBlock(){
  const k=weekIdx(),now=new Date(),dow=now.getDay();
- if(k<0)return {k,html:`<p>Le plan démarre le lundi ${dFR(PLAN[0].d)}. Première semaine : ${esc(PLAN[0].sci)}${PLAN[0].oth?", "+esc(PLAN[0].oth):""}, et le samedi : ${esc(PLAN[0].sam)}.</p><div class="row"><button class="sec" data-act="fiche" data-c="M7">Lire la fiche M7</button><button class="sec" data-act="fiche" data-c="C3">Lire la fiche C3</button></div>`,short:"le plan démarre lundi 14 décembre"};
+ if(k<0)return {k,html:`<p>Le plan démarre le lundi ${dFR(PLAN[0].d)}. Première semaine : ${esc(PLAN[0].sci)}${PLAN[0].oth?", "+esc(PLAN[0].oth):""}, et le samedi : ${esc(PLAN[0].sam)}.</p><div class="row"><button class="sec" data-act="fiche" data-c="M7">Lire la fiche M7</button><button class="sec" data-act="fiche" data-c="C1">Lire la fiche C1</button></div>`,short:"le plan démarre lundi 14 décembre"};
  if(k>=PLAN.length)return {k,html:`<p>Les écrits sont passés : tout le temps va maintenant à l'oral (TPTS à partir du 13 septembre, TPPTS à partir du 4 octobre). Révisez la culture PTS et la procédure pénale.</p><div class="row"><button data-act="mat" data-m="pts">20 QCM de culture PTS</button><button class="sec" data-act="mat" data-m="droit">20 QCM de procédure pénale</button></div>`,short:"préparation de l'oral"};
  const w=PLAN[k],due=dueList().length;let h="",short="";
  if(dow===6){short="samedi : "+(w.sam||"annale blanche ou français");
   h=`<p><b>Samedi, 2 h 30.</b> ${w.sam?esc(w.sam):"Pas d'annale prévue : faites un examen blanc de l'appli, ou du français si c'est votre semaine."}</p><p class="muted">Une annale blanche se fait d'une traite, chronomètre en main, sans cours ni téléphone, puis se corrige le dimanche avec les codes du référentiel. Les sujets officiels sont sur papier (Dunod ou PDF du concours).</p><div class="row">${/Français|Dossier/i.test(w.sam)?`<button data-go="ecrit">Épreuves écrites (corrigés)</button>`:/Biologie TPPTS/.test(w.sam)?`<button data-act="preset" data-p="3">QCM des annales de biologie</button>`:""}<button class="${/Français|Dossier|Biologie TPPTS/i.test(w.sam)?"sec":""}" data-act="preset" data-p="0">Examen blanc de l'appli (2 h)</button></div>`}
  else if(dow===0){const ps=w.o.filter(c=>/^P\d/.test(c));const p=ps[0]||"P"+((k%5)+1);short="dimanche : carnet d'erreurs, fiche "+p+", psychotechniques";
-  h=`<p><b>Dimanche, 1 h 15.</b> Carnet d'erreurs, fiche ${p} dite à voix haute, 20 min de psychotechniques, puis placez les chapitres de la semaine prochaine sur les jours longs.</p><div class="row"><button data-go="carnet">Carnet d'erreurs (${errList().length})</button><button class="sec" data-act="fiche" data-c="${p}">Fiche ${p}</button><button class="sec" data-act="preset" data-p="4">Psychotechniques (15 min)</button></div>${PLAN[k+1]?`<p class="muted" style="margin-top:12px">Semaine prochaine : ${esc(PLAN[k+1].sci)}${PLAN[k+1].oth?" · "+esc(PLAN[k+1].oth):""}.</p>`:""}`}
+  const prev=PLAN[k-1];h=`<p><b>Dimanche, 1 h 30.</b> Relecture J+7 des fiches de la semaine précédente${prev&&prev.s.length?" ("+esc(prev.s.join(", "))+")":""} (15 min)${w.r.length?", relecture J+30 de "+esc(w.r.join(", "))+" (15 min)":""}, carnet d'erreurs, fiche ${p} dite à voix haute, 20 min de psychotechniques, puis placez les chapitres de la semaine prochaine sur les jours longs.</p><div class="row"><button data-go="carnet">Carnet d'erreurs (${errList().length})</button><button class="sec" data-act="fiche" data-c="${p}">Fiche ${p}</button><button class="sec" data-act="preset" data-p="4">Psychotechniques (15 min)</button></div>${PLAN[k+1]?`<p class="muted" style="margin-top:12px">Semaine prochaine : ${esc(PLAN[k+1].sci)}${PLAN[k+1].oth?" · "+esc(PLAN[k+1].oth):""}.</p>`:""}`}
  else{const t=dayType();
   const sw=`<div class="row" role="group" aria-label="Type de journée"><button class="${t==="long"?"":"sec"}" data-act="daytype" data-t="long">Jour long (retour 15h30)</button><button class="${t==="court"?"":"sec"}" data-act="daytype" data-t="court">Jour court (retour 18h)</button></div>`;
   const sci=w.s.filter(c=>CH[c]);const nxt=sci.slice().sort((a,b)=>(chapStat(a).pct??-1)-(chapStat(b).pct??-1))[0];
   if(t==="long"){short=nxt?`jour long : cours actif ${nxt} (${CH[nxt].n}) + 20 QCM`:"jour long : "+w.sci;
-   h=`${sw}<p style="margin-top:12px"><b>1 h 30 :</b> ${nxt?`relisez le chapitre <b>${nxt} ${esc(CH[nxt].n)}</b> dans le cours, résumez-le sur une page sans regarder, comparez avec la fiche, puis faites la série de 20 QCM.`:esc(w.sci)+"."}</p>${nxt?`<div class="row"><button data-act="fiche" data-c="${nxt}">1. Fiche ${nxt}</button><button class="sec" data-act="chap" data-c="${nxt}">2. Série de 20 QCM</button></div>`:`<div class="row"><button data-act="daily">Série du jour</button><button class="sec" data-go="carnet">Carnet d'erreurs</button></div>`}`}
+   h=`${sw}<p style="margin-top:12px"><b>1 h 30 :</b> ${nxt?`lisez la fiche Dunod de <b>${nxt} ${esc(CH[nxt].n)}</b> (25 min${dunod(nxt)&&/p\. /.test(dunod(nxt))?", "+esc(dunod(nxt).split(" · ").pop()):""}), faites votre fiche d'une page de mémoire, comparez avec la fiche de l'appli, puis la série de 20 QCM.`:esc(w.sci)+"."}</p>${nxt?`<div class="row"><button data-act="fiche" data-c="${nxt}">1. Fiche ${nxt}</button><button class="sec" data-act="chap" data-c="${nxt}">2. Série de 20 QCM</button></div>`:`<div class="row"><button data-act="daily">Série du jour</button><button class="sec" data-go="carnet">Carnet d'erreurs</button></div>`}`}
   else{short=`jour court : ${due?due+" question(s) à revoir":"série de QCM"}`;
    h=`${sw}<p style="margin-top:12px"><b>30 à 45 min :</b> la série du jour (questions à revoir à J+3, J+7 et J+21, complétées par des nouvelles)${nxt?`, ou 20 QCM de ${nxt}`:""}.</p><div class="row"><button data-act="daily">Série du jour${due?` (${due} à revoir)`:""}</button>${nxt?`<button class="sec" data-act="chap" data-c="${nxt}">20 QCM ${nxt}</button>`:""}</div>`}}
  return {k,html:h,short}}
@@ -4798,10 +4805,10 @@ V.jour=()=>{const now=Date.now(),k=weekIdx(now),tb=todayBlock(),w=PLAN[Math.max(
  return `<h2>Aujourd'hui, ${jours[new Date().getDay()]} ${new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</h2>
  <p class="muted">Séance prévue par le plan de révision (environ 9 h par semaine : 3 jours longs, 2 jours courts, samedi et dimanche).</p>
  <section class="today" style="margin-bottom:22px"><span class="tag" style="background:var(--tape);color:#2b3140;border:0;align-self:flex-start">Séance du jour</span>${tb.html}</section>
- ${k>=0&&k<PLAN.length?`<div class="grid"><section class="card"><h3>Semaine du ${dFR(w.d)}</h3><p class="muted" style="margin-top:0">Sciences : ${esc(w.sci)}</p>${w.s.filter(c=>CH[c]&&!/^P\d/.test(c)).map(c=>chapLine(c)).join("")||`<p>${esc(w.sci)}</p>`}</section>
+ ${k>=0&&k<PLAN.length?`<div class="grid"><section class="card"><h3>Semaine du ${dFR(w.d)}</h3><p class="muted" style="margin-top:0">Sciences : ${esc(w.sci)}${w.j30?`<br>Relecture J+30 (dimanche) : ${esc(w.j30)}`:""}</p>${w.s.filter(c=>CH[c]&&!/^P\d/.test(c)).map(c=>chapLine(c)).join("")||`<p>${esc(w.sci)}</p>`}</section>
  <section class="card"><h3>Français, oral, technicien principal</h3>${w.oth?`<p class="muted" style="margin-top:0">${esc(w.oth)}</p>${w.o.map(c=>chapLine(c)).join("")}${/oral|P\d/i.test(w.oth)?`<div class="row" style="margin-top:10px"><button class="sec" data-go="oral">Préparer l'oral</button></div>`:""}${/Composition/.test(w.oth)?`<div class="row" style="margin-top:10px"><button class="sec" data-go="ecrit">Composition chronométrée</button></div>`:""}`:`<p class="muted">Rien de prévu cette semaine.</p>`}<h3 style="margin-top:16px">Samedi</h3><p style="margin:0">${esc(w.sam||"Annale blanche, ou français une semaine sur deux")}</p></section></div>`:""}
  <h2 style="margin-top:30px">Rappel quotidien</h2>${reminderCard()}
- <details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">Tout le calendrier jusqu'aux écrits</summary><div class="scroll"><table><thead><tr><th>Semaine du</th><th>Sciences</th><th>Français, oral, TPPTS</th><th>Samedi</th></tr></thead><tbody>${PLAN.map((x,i)=>`<tr style="${i===k?"background:var(--coBg)":""}"><td>${dFR(x.d,{day:"numeric",month:"short"})}</td><td>${esc(x.sci)}</td><td>${esc(x.oth||"–")}</td><td>${esc(x.sam||"–")}</td></tr>`).join("")}</tbody></table></div></details>`};
+ <details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">Tout le calendrier jusqu'aux écrits</summary><div class="scroll"><table><thead><tr><th>Semaine du</th><th>Sciences (pages Dunod)</th><th>Relecture J+30</th><th>Français, oral, TPPTS</th><th>Samedi</th></tr></thead><tbody>${PLAN.map((x,i)=>`<tr style="${i===k?"background:var(--coBg)":""}"><td>${dFR(x.d,{day:"numeric",month:"short"})}</td><td>${esc(x.sci)}</td><td>${esc(x.j30||"–")}</td><td>${esc(x.oth||"–")}</td><td>${esc(x.sam||"–")}</td></tr>`).join("")}</tbody></table></div></details>`};
 /* rappel : agenda (.ics) partout ; notifications dans la version installée (si disponibles) */
 function reminderCard(){return `<div class="card"><p style="margin-top:0">Ajoutez à l'agenda du téléphone deux rappels quotidiens, à 15h30 et à 18h, jusqu'aux écrits du 16 juin. L'agenda vous préviendra même si l'appli est fermée.</p>
  <div class="row"><button class="sec" data-act="ics">Ajouter les rappels à mon agenda</button></div>${typeof pushCard==="function"?pushCard():""}</div>`}
@@ -4812,10 +4819,10 @@ async function saveIcs(){const data=icsText(),filename="rappels-revisions-pts.ic
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/calendar"}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 /* ---------- fiches de cours ---------- */
 V.fiches=()=>`<h2>Fiches de cours</h2><p class="muted">L'essentiel de chaque chapitre en quelques lignes, pour relire avant une série ou après une erreur. Elles ne remplacent pas le cours du livre.</p>
- <div class="grid">${MAT.filter(m=>m.ch.some(([c])=>FICHES[c])).map(m=>`<section class="card"><h3>${m.n}</h3>${m.ch.filter(([c])=>FICHES[c]).map(([c,n])=>`<div class="chap"><code>${c}</code><div>${esc(n)}</div><button class="sec" data-act="fiche" data-c="${c}">Lire</button></div>`).join("")}</section>`).join("")}</div>`;
+ <div class="grid">${MAT.filter(m=>m.ch.some(([c])=>FICHES[c])).map(m=>`<section class="card"><h3>${m.n}</h3>${m.ch.filter(([c])=>FICHES[c]).map(([c,n])=>`<div class="chap"><code>${c}</code><div>${esc(n)}${dunod(c)?`<div class="muted" style="font-size:13px">${/^(hors|pas de)/.test(dunod(c))?esc(dunod(c)):"Dunod "+esc(dunod(c).split(" · ").pop())}</div>`:""}</div><button class="sec" data-act="fiche" data-c="${c}">Lire</button></div>`).join("")}</section>`).join("")}</div>`;
 document.body.insertAdjacentHTML("beforeend",`<div class="modal" id="fmodal" role="dialog" aria-modal="true" aria-labelledby="fT"><div class="card" style="max-width:640px;max-height:88vh;overflow:auto"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 id="fT" style="margin:0"></h3><button class="sec" data-act="fclose" aria-label="Fermer">Fermer</button></div><div id="fB" class="fiche"></div><div class="row" id="fA" style="margin-top:12px"></div></div></div>`);
-document.head.insertAdjacentHTML("beforeend",`<style>.fiche ul{padding-left:1.2em;margin:.6em 0}.fiche li{margin:.45em 0}.jourbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:14px 18px;margin-bottom:22px}</style>`);
-function openFiche(c){const f=FICHES[c];if(!f)return;$("fT").textContent=c+" · "+(CH[c]?.n||"");$("fB").innerHTML=f;
+document.head.insertAdjacentHTML("beforeend",`<style>.fiche ul{padding-left:1.2em;margin:.6em 0}.fiche li{margin:.45em 0}.dun{margin:10px 0 4px;padding:8px 12px;background:var(--card);border-radius:10px;font-size:14px}.jourbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:14px 18px;margin-bottom:22px}</style>`);
+function openFiche(c){const f=FICHES[c];if(!f)return;$("fT").textContent=c+" · "+(CH[c]?.n||"");$("fB").innerHTML=(dunod(c)?`<p class="dun">📖 ${/^(hors|pas de)/.test(dunod(c))?esc(dunod(c)[0].toUpperCase()+dunod(c).slice(1)):"Dunod · "+esc(dunod(c))}</p>`:"")+f;
  $("fA").innerHTML=!run&&chapStat(c).tot?`<button data-act="chap" data-c="${c}">20 QCM sur ce chapitre</button>`:"";$("fmodal").classList.add("on");$("fmodal").querySelector("[data-act=fclose]").focus()}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(ev.target.id==="fmodal"){$("fmodal").classList.remove("on");return}if(!b)return;const a=b.dataset.act;
  if(a==="fiche"){openFiche(b.dataset.c)}
