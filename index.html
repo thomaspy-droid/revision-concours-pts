@@ -103,9 +103,7 @@ footer{border-top:1px solid var(--line);padding:18px 0;color:var(--mute);font-si
  <div class="wrap">
   <h1>Entraînement concours PTS</h1>
   <p>QCM pour les concours de technicien et technicien principal de police technique et scientifique : révisions par chapitre, examens blancs chronométrés, carnet d'erreurs.</p>
-  <nav id="nav">
-   <a href="#accueil">Accueil</a><a href="#jour">Aujourd'hui</a><a href="#entrainement">Par chapitre</a><a href="#examen">Examen blanc</a><a href="#carnet">Carnet d'erreurs</a><a href="#fiches">Fiches</a><a href="#oral">Oral</a><a href="#ecrit">Écrits</a><a href="#questions">Mes questions</a><a href="#stats">Progression</a><a href="#format">Le concours</a>
-  </nav>
+  <nav id="nav" aria-label="Navigation"><a href="#jour" data-g="jour"><span>☀︎</span>Aujourd'hui</a><a href="#entrainement" data-g="rev"><span>✎</span>Réviser</a><a href="#examen" data-g="exa"><span>⏱</span>Examens</a><a href="#plus" data-g="plus"><span>⋯</span>Plus</a></nav>
  </div>
 </header>
 <div class="tape" aria-hidden="true"></div>
@@ -1799,12 +1797,11 @@ const PRESETS=[
  {t:"QCM des annales : technicien (2022–2024)",d:"Questions tirées des épreuves scientifiques officielles 2022, 2023 et 2024, reformulées en QCM. Une ou plusieurs réponses par question, sans point négatif, comme au concours.",mats:SCI,n:200,min:90,ann:true},
  {t:"QCM des annales : biologie technicien principal (2024–2025)",d:"Questions tirées des sujets officiels de spécialité biologie, dont le QCM de 2024 (plusieurs réponses, tout juste exigé).",mats:["sbio"],n:200,min:40,ann:true},
  {t:"Tests psychotechniques",d:"20 séries numériques, alphanumériques, dominos et cartes en 15 min. Ces tests ne sont pas notés au concours, mais le jury les consulte.",mats:["psycho"],n:20,min:15},
- {t:"Droit et procédure pénale (technicien principal, interne)",d:"20 questions en 1 h, comme l'épreuve de QCM du concours interne de technicien principal.",mats:["droit"],n:20,min:60},
  {t:"Spécialité biologie (technicien principal)",d:"20 questions de biologie moléculaire, génétique forensique, techniques et calculs de laboratoire en 30 min, comme la partie QCM de l'épreuve (0,5 point par question, tout juste exigé).",mats:["sbio"],n:20,min:30},
  {t:"Culture police scientifique (préparation de l'oral)",d:"20 questions sur l'institution, la criminalistique et la qualité, en 20 min.",mats:["pts"],n:20,min:20}
 ];
 V.examen=()=>`<h2>Examen blanc chronométré</h2>${annToggle()}<p class="muted">La correction et la note sur 20 s'affichent à la fin. Dans les annales 2022 à 2025, il n'y a pas de point négatif : 0,25 à 1 point par question, et il faut cocher toutes les bonnes réponses, sans erreur, pour avoir le point.</p>
- <div class="card" style="margin-bottom:18px"><div class="row"><label for="pen" style="margin:0">Mauvaise réponse :</label><select id="pen" style="width:auto">${[[0,"0 point"],[0.25,"−0,25 point"],[0.5,"−0,5 point"],[1,"−1 point"]].map(([v,l])=>`<option value="${v}" ${+S.pen===v?"selected":""}>${l}</option>`).join("")}</select><span class="muted">Bonne réponse : +1 point ; sans réponse : 0.</span></div></div>
+ 
  <div class="grid">${PRESETS.map((p,i)=>{const pool=(p.ann?ANN():all()).filter(q=>p.mats.includes(CH[q.code]?.m)).length;return `<div class="card preset"><h3>${esc(p.t)}</h3><p class="muted">${esc(p.d)}</p><span class="muted">${Math.min(p.n,pool)} questions disponibles sur ${p.n}</span><button data-act="preset" data-p="${i}">Commencer</button></div>`}).join("")}
  <div class="card preset"><h3>Examen personnalisé</h3>
   <div class="row">${MAT.filter(m=>matStat(m.k).tot).map(m=>`<label style="margin:0;font-weight:500"><input type="checkbox" name="cm" value="${m.k}" style="width:auto" ${SCI.includes(m.k)?"checked":""}> ${m.n}</label>`).join("")}</div>
@@ -1889,15 +1886,15 @@ function score(q){const s=S.q[q.id];if(!s)return 0.5+Math.random()*0.1;return s.
 function start(qs,mode,title,min){if(!qs.length){toast("Aucune question disponible");return}
  run={mode,title,items:qs.map(q=>({q,ord:shuffle(q.c.map((_,i)=>i)),sel:[],done:false,flag:false})),i:0,t0:Date.now(),end:min?Date.now()+min*6e4:0,min,pen:+(S.pen||0),fin:false};
  clearInterval(timerI);if(run.end)timerI=setInterval(tick,1000);
- document.getElementById("nav").classList.add("hide");draw()}
+ document.getElementById("nav").classList.add("hide");document.body.classList.add("inrun");draw()}
 function tick(){if(!run||!run.end||run.fin)return;const left=run.end-Date.now();if(left<=0){finish();return}const el=$("tm");if(el){el.textContent=fmt(left);el.classList.toggle("low",left<5*6e4)}}
 const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
-function draw(){const app=$("app");if(run.fin){app.innerHTML=results();return}
+function draw(){const app=$("app");if(run.fin){document.body.classList.remove("inrun");$("nav").classList.remove("hide");app.innerHTML=results();window.scrollTo({top:0});return}saveRun();
  const it=run.items[run.i],q=it.q,multi=q.a.length>1,exam=run.mode==="exam";
  const ok=it.done&&same(it.sel,q.a);
  app.innerHTML=`<div class="qhead"><div><span class="tag">${esc(run.title)}</span> <span class="muted">Question ${run.i+1} / ${run.items.length} · ${esc(q.code)} ${esc(CH[q.code]?.n||"")}</span></div>
   <div class="row">${run.end?`<span class="timer" id="tm">${fmt(run.end-Date.now())}</span>`:""}<button class="sec" data-act="quit">${exam?"Abandonner":"Terminer"}</button></div></div>
-  <p class="qtext">${esc(q.q)}${exam?`<br><span class="muted">Une ou plusieurs réponses</span>`:multi?`<br><span class="muted">Plusieurs réponses possibles</span>`:""}</p>
+  <p class="qtext">${esc(q.q)}${exam||S.fmt?`<br><span class="muted">Une ou plusieurs réponses</span>`:multi?`<br><span class="muted">Plusieurs réponses possibles</span>`:""}</p>
   <div class="opts">${it.ord.map((ci,k)=>{let c="opt";if(it.sel.includes(ci))c+=" sel";if(it.done){if(q.a.includes(ci))c+=" good";else if(it.sel.includes(ci))c+=" bad"}return `<button class="${c}" data-act="opt" data-c="${ci}" ${it.done?"disabled":""}><span class="k">${String.fromCharCode(65+k)}</span><span>${esc(q.c[ci])}</span></button>`}).join("")}</div>
   ${it.done?`<div class="expl ${ok?"ok":"ko"}">${FLAG("question",q.id,q.code+" : "+q.q.slice(0,90))}<b>${ok?"Bonne réponse.":"Réponse incorrecte."}</b> ${esc(q.e||"")}${q.src?`<br><span class="muted">Source : ${esc(q.src)}</span>`:""}${FICHES[q.code]?`<br><button class="ghost" data-act="fiche" data-c="${esc(q.code)}" style="padding-left:0">${ok?"Fiche":"Revoir la fiche"} ${esc(q.code)} · ${esc(CH[q.code]?.n||"")}</button>`:""}</div>`:""}
   <div class="row" style="margin-top:18px">
@@ -1907,9 +1904,9 @@ function draw(){const app=$("app");if(run.fin){app.innerHTML=results();return}
    ${exam?`<button class="ghost" data-act="flag">${it.flag?"Retirer le marque-page":"Marquer pour y revenir"}</button>`:""}
   </div>
   ${exam?`<div class="navq">${run.items.map((x,k)=>`<button data-act="goto" data-k="${k}" class="${x.sel.length?"ans":""} ${x.flag?"flag":""} ${k===run.i?"cur":""}" aria-label="Question ${k+1}">${k+1}</button>`).join("")}</div><p class="muted">${run.items.filter(x=>x.sel.length).length} répondues sur ${run.items.length}. Cliquez une réponse sélectionnée pour la retirer.</p>`:""}`;
- window.scrollTo({top:0})}
+ if(it.done&&!exam){requestAnimationFrame(()=>{const n=document.querySelector('[data-act=next],[data-act=finish]');n&&n.scrollIntoView({block:"nearest",behavior:"smooth"})})}else window.scrollTo({top:0})}
 const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
-function finish(){clearInterval(timerI);run.fin=true;run.used=Math.round((Date.now()-run.t0)/1000);
+function finish(){clearInterval(timerI);run.fin=true;clearRun();run.used=Math.round((Date.now()-run.t0)/1000);
  if(run.mode==="exam"){let raw=0,ok=0;const by={};
   run.items.forEach(it=>{const g=same(it.sel,it.q.a);it.done=true;const c=it.q.code;by[c]=by[c]||[0,0];by[c][1]++;
    if(it.sel.length){record(it.q,g);if(g){raw++;ok++;by[c][0]++}else raw-=run.pen}});
@@ -1925,15 +1922,15 @@ function results(){const exam=run.mode==="exam";const by={};run.items.forEach(it
   <div class="row"><button data-act="home">Retour à l'accueil</button>${run.items.some(it=>!same(it.sel,it.q.a)&&(exam||it.done))?`<button class="sec" data-act="redo">Refaire les erreurs</button>`:""}</div></section>
   <section class="card">${(()=>{const bm={};Object.entries(by).forEach(([c,[o,n]])=>{const m=CH[c]?.m||"autre";bm[m]=bm[m]||[0,0];bm[m][0]+=o;bm[m][1]+=n});const e=Object.entries(bm).filter(([,v])=>v[1]);return exam&&e.length>1?`<h3>Note par partie</h3><div class="kpis" style="margin-bottom:16px">${e.map(([m,[o,n]])=>`<div class="kpi"><b>${(o/n*20).toFixed(1).replace(".",",")}</b><span>${esc(MATN[m]||m)} /20</span></div>`).join("")}</div>`:""})()}<h3>Par chapitre</h3>${Object.entries(by).filter(([,v])=>v[1]).map(([c,[o,n]])=>{const p=Math.round(o/n*100);return `<div class="mrow"><span>${esc(c)} <span class="muted">${esc(CH[c]?.n||"")}</span></span>${barH(p)}<small>${o}/${n}</small></div>`}).join("")}</section></div>
   ${exam?`<h2>Correction</h2><div class="list">${run.items.map((it,k)=>{const g=same(it.sel,it.q.a);return `<div class="item"><div class="row"><b>${k+1}. ${g?"✔":it.sel.length?"✘":"Sans réponse"}</b><span class="tag">${esc(it.q.code)}</span></div><p style="margin:6px 0;font-weight:600;white-space:pre-wrap">${esc(it.q.q)}</p><p style="margin:0">${it.q.c.map((c,i)=>`<span style="${it.q.a.includes(i)?"color:var(--ok);font-weight:600":it.sel.includes(i)?"color:var(--ko);text-decoration:line-through":""}">${esc(c)}</span>`).join(" · ")}</p>${it.q.e?`<p class="muted" style="margin:6px 0 0">${esc(it.q.e)}${!g&&FICHES[it.q.code]?` <button class="ghost" data-act="fiche" data-c="${esc(it.q.code)}">Revoir la fiche</button>`:""}${FLAG("question",it.q.id,it.q.code+" : "+it.q.q.slice(0,90))}</p>`:""}</div>`}).join("")}</div>`:""}`}
-function endRun(){clearInterval(timerI);run=null;$("nav").classList.remove("hide")}
+function endRun(){clearInterval(timerI);run=null;clearRun();document.body.classList.remove("inrun");$("nav").classList.remove("hide")}
 
 /* ---------- ui ---------- */
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
 let mCb=null;function ask(t,x,cb){$("mTitle").textContent=t;$("mText").textContent=x;mCb=cb;$("modal").classList.add("on");$("mOk").focus()}
 $("mOk").onclick=()=>{$("modal").classList.remove("on");mCb&&mCb()};$("mNo").onclick=()=>$("modal").classList.remove("on");
-function route(){if(run){draw();return}const v=(location.hash||"#accueil").slice(1);const f=V[v]||V.accueil;$("app").innerHTML=f();
+function route(){if(run){draw();return}const v=(location.hash||"#accueil").slice(1);const f=V[v]||V.jour;$("app").innerHTML=f();
  document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+(V[v]?v:"accueil")))}
-window.addEventListener("hashchange",()=>{if(!run)route()});
+window.addEventListener("hashchange",()=>{if(run&&run.fin)endRun();if(!run)route()});
 let editId=null;
 function readForm(){const code=$("fc").value,q=$("fq").value.trim();const rows=[...document.querySelectorAll("#fopts .row")];const c=[],a=[];
  rows.forEach(r=>{const v=r.querySelector(".fov").value.trim();if(v){if(r.querySelector(".fok").checked)a.push(c.length);c.push(v)}});
@@ -1952,15 +1949,15 @@ function parseBulk(txt,def){const out=[];txt.replace(/\r/g,"").split(/\n\s*\n/).
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],[data-go]");if(!b)return;
  if(b.dataset.go){location.hash=b.dataset.go;if(!run)route();return}
  const act=b.dataset.act,d=b.dataset;
- if(act==="daily"){const due=dueList().slice(0,20);const fresh=shuffle(all().filter(q=>!S.q[q.id])).slice(0,20-due.length);start(shuffle(due.concat(fresh)),"train","Révision du jour")}
+ if(act==="daily"){startDaily()}
  else if(act==="chap"){start(pick(all().filter(q=>q.code===d.c),20,true),"train",d.c+" · "+CH[d.c].n)}
  else if(act==="mat"){start(pick(all().filter(q=>CH[q.code]?.m===d.m),20,true),"train",MATN[d.m])}
  else if(act==="errs"){start(shuffle(errList()).slice(0,20),"train","Carnet d'erreurs")}
  else if(act==="preset"){const p=PRESETS[+d.p];S.pen=+($("pen")?.value??S.pen??0);const pl=(p.ann?ANN():all()).filter(q=>p.mats.includes(CH[q.code]?.m));start(p.ann?shuffle(pl).slice(0,p.n):examPickM(pl,p.n,p.mats),"exam",p.t,p.min)}
- else if(act==="custom"){const mats=[...document.querySelectorAll("input[name=cm]:checked")].map(x=>x.value);S.pen=+$("pen").value;
+ else if(act==="custom"){const mats=[...document.querySelectorAll("input[name=cm]:checked")].map(x=>x.value);S.pen=0;
   let pool=all().filter(q=>mats.includes(CH[q.code]?.m));if($("conly").checked)pool=pool.filter(q=>q.id[0]==="c");
   start(examPickM(pool,Math.max(1,+$("cn").value||40),mats),"exam","Examen personnalisé",Math.max(1,+$("cd").value||60))}
- else if(act==="opt"&&run){const it=run.items[run.i],ci=+d.c;if(it.done)return;const multi=it.q.a.length>1;
+ else if(act==="opt"&&run){const it=run.items[run.i],ci=+d.c;if(it.done)return;const multi=it.q.a.length>1||!!S.fmt;
   if(it.sel.includes(ci))it.sel=it.sel.filter(x=>x!==ci);else it.sel=(multi||run.mode==="exam")?it.sel.concat(ci):[ci];
   if(run.mode==="train"&&!multi&&it.sel.length){check()}else draw()}
  else if(act==="check"&&run)check();
@@ -4810,7 +4807,7 @@ V.jour=()=>{const now=Date.now(),k=weekIdx(now),tb=todayBlock(),w=PLAN[Math.max(
  <h2 style="margin-top:30px">Rappel quotidien</h2>${reminderCard()}
  <details class="card" style="margin-top:22px"><summary style="cursor:pointer;font-weight:600">Tout le calendrier jusqu'aux écrits</summary><div class="scroll"><table><thead><tr><th>Semaine du</th><th>Sciences (pages Dunod)</th><th>Relecture J+30</th><th>Français, oral, TPPTS</th><th>Samedi</th></tr></thead><tbody>${PLAN.map((x,i)=>`<tr style="${i===k?"background:var(--coBg)":""}"><td>${dFR(x.d,{day:"numeric",month:"short"})}</td><td>${esc(x.sci)}</td><td>${esc(x.j30||"–")}</td><td>${esc(x.oth||"–")}</td><td>${esc(x.sam||"–")}</td></tr>`).join("")}</tbody></table></div></details>`};
 /* rappel : agenda (.ics) partout ; notifications dans la version installée (si disponibles) */
-function reminderCard(){return `<div class="card"><p style="margin-top:0">Ajoutez à l'agenda du téléphone deux rappels quotidiens, à 15h30 et à 18h, jusqu'aux écrits du 16 juin. L'agenda vous préviendra même si l'appli est fermée.</p>
+function reminderCard(){return `<div class="card"><p style="margin-top:0">Ajoutez à l'agenda du téléphone deux rappels quotidiens, à 15h30 et à 18h, jusqu'aux écrits du 15 juin. L'agenda vous préviendra même si l'appli est fermée.</p>
  <div class="row"><button class="sec" data-act="ics">Ajouter les rappels à mon agenda</button></div>${typeof pushCard==="function"?pushCard():""}</div>`}
 function icsText(){const ev=(h,m,uid)=>["BEGIN:VEVENT","UID:pts-"+uid+"@revision","DTSTAMP:20261213T120000Z","DTSTART;TZID=Europe/Paris:20261214T"+h+m+"00","DURATION:PT30M","RRULE:FREQ=DAILY;UNTIL=20270616T220000Z","SUMMARY:Révisions concours PTS","DESCRIPTION:Ouvrez l'appli d'entraînement : onglet Aujourd'hui.","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Révisions concours PTS","TRIGGER:PT0M","END:VALARM","END:VEVENT"].join("\r\n");
  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Revision PTS//FR","CALSCALE:GREGORIAN","BEGIN:VTIMEZONE","TZID:Europe/Paris","BEGIN:STANDARD","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","END:STANDARD","BEGIN:DAYLIGHT","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","END:DAYLIGHT","END:VTIMEZONE",ev("15","30","1530"),ev("18","00","1800"),"END:VCALENDAR"].join("\r\n")}
@@ -4965,13 +4962,13 @@ document.body.insertAdjacentHTML("beforeend",`<div class="modal" id="rmodal" rol
 let repCtx=null;
 const repRpc=async(fn,body)=>{if(typeof rpc==="function"&&typeof SB_ON!=="undefined"&&SB_ON)return rpc(fn,body);return undefined};
 function repMode(m){repCtx.mode=m;$("rmE").className=m==="err"?"":"sec";$("rmA").className=m==="ask"?"":"sec";$("rQ").textContent=m==="ask"?"Votre question":"Qu'est-ce qui ne va pas ?";
- $("rM").placeholder=m==="ask"?"Ex. : pourquoi le pH augmente de 1 quand on dilue 10 fois ?":"Ex. : la bonne réponse devrait être B, car…";$("rH").textContent=m==="ask"?"Réponse courte dans la soirée, avec un renvoi vers la fiche et les pages du Dunod, dans Fiches > Mes questions au prof.":"Vérifié et corrigé dans la soirée.";$("rmE").classList.toggle("hide",!repCtx.t)}
+ $("rM").placeholder=m==="ask"?"Ex. : pourquoi le pH augmente de 1 quand on dilue 10 fois ?":"Ex. : la bonne réponse devrait être B, car…";$("rH").textContent=m==="ask"?"Réponse courte le lendemain matin, avec un renvoi vers la fiche et les pages du Dunod, dans Fiches > Mes questions au prof.":"Vérifié et corrigé le lendemain matin.";$("rmE").classList.toggle("hide",!repCtx.t)}
 async function repSend(){const msg=$("rM").value.trim();if(msg.length<3){toast("Écrivez une phrase");return}
  const kind=repCtx.mode==="ask"?"ask":repCtx.k,target=repCtx.t||"général";
  const r={t:Date.now(),kind,target,label:repCtx.l||"",msg,status:"new"};S.reports=S.reports||[];
  try{let id;try{id=await repRpc("add_report2",{p_target:target,p_kind:kind,p_msg:msg,p_ver:(repCtx.l||"").slice(0,200),p_code:(typeof sbCode!=="undefined"&&sbCode)||null})}catch(e){if(kind!=="ask")id=await repRpc("add_report",{p_target:target,p_kind:kind,p_msg:msg,p_ver:(repCtx.l||"").slice(0,200)});else throw e}if(!id&&kind!=="ask")id=await repRpc("add_report",{p_target:target,p_kind:kind,p_msg:msg,p_ver:(repCtx.l||"").slice(0,200)});if(id)r.id=id}catch(e){console.warn(e)}
  if(!r.id&&db&&uid){r.lid="r"+Date.now().toString(36);try{await db.doc("data/users/"+uid+"/lists/reports/"+r.lid).set({t:r.t,kind:r.kind,target:r.target,label:r.label,msg,status:"new"})}catch(e){console.warn(e)}}
- S.reports.push(r);save();$("rmodal").classList.remove("on");toast(!(r.id||r.lid)?"Enregistré sur cet appareil seulement (pas de connexion)":kind==="ask"?"Question envoyée : réponse dans la soirée":"Merci, c'est noté : la correction arrivera dans la soirée");if((location.hash||"").includes("fiches"))route()}
+ S.reports.push(r);save();$("rmodal").classList.remove("on");toast(!(r.id||r.lid)?"Enregistré sur cet appareil seulement (pas de connexion)":kind==="ask"?"Question envoyée : réponse demain matin":"Merci, c'est noté : la correction arrivera demain matin");if((location.hash||"").includes("fiches"))route()}
 async function repCheck(){const P=(S.reports||[]).filter(r=>r.status!=="done");if(!P.length)return;let done=[];
  try{const ids=P.filter(r=>r.id).map(r=>r.id);if(ids.length){const l=await repRpc("get_reports",{p_ids:ids});(l||[]).forEach(x=>{if(x.status==="done"){const r=P.find(y=>y.id===x.id);if(r){r.status="done";r.reply=x.reply;done.push(r)}}})}}catch(e){console.warn(e)}
  try{if(db&&uid)for(const r of P.filter(r=>r.lid)){const s=await db.doc("data/users/"+uid+"/lists/reports/"+r.lid).get();if(s.exists&&s.data().status==="done"){r.status="done";r.reply=s.data().reply;done.push(r)}}}catch(e){console.warn(e)}
@@ -4988,10 +4985,98 @@ setTimeout(repCheck,2500);document.addEventListener("visibilitychange",()=>{if(d
 /* Mes questions au prof (onglet Fiches) */
 const linkCodes=t=>esc(t).replace(/\b(PSY[1-4]|SB[1-8]|M[1-8]|C10|C[1-9]|B[1-7]|P[1-5])\b/g,(m)=>FICHES[m]?`<button class="ghost" style="padding:0 2px;min-height:0" data-act="fiche" data-c="${m}">${m}</button>`:m);
 function profCard(){const l=(S.reports||[]).filter(r=>r.kind==="ask").slice().reverse();
- return `<h2 style="margin-top:30px">Mes questions au prof</h2><p class="muted">Une question sur le cours ? Elle reçoit chaque soir une réponse courte, avec un renvoi vers la fiche et les pages du Dunod.</p>
+ return `<h2 style="margin-top:30px">Mes questions au prof</h2><p class="muted">Une question sur le cours ? Elle reçoit le lendemain matin une réponse courte, avec un renvoi vers la fiche et les pages du Dunod.</p>
  <div class="row" style="margin-bottom:12px"><button class="sec" data-act="rep" data-m="ask" data-k="ask" data-t="" data-l="">Poser une question</button></div>
  <div class="list">${l.length?l.map(r=>`<div class="item"><div class="row"><span class="muted">${new Date(r.t).toLocaleDateString("fr-FR")}${r.label?" · "+esc(r.label):""}</span><span class="tag">${r.status==="done"?"répondu":"en attente"}</span></div><p style="margin:8px 0;font-weight:600">${esc(r.msg)}</p>${r.reply?`<div class="expl ok" style="margin-top:6px">${linkCodes(r.reply)}</div>`:""}</div>`).join(""):`<p class="muted">Aucune question pour l'instant.</p>`}</div>`}
 {const fv=V.fiches;V.fiches=()=>fv()+profCard()}
+
+/* ---------- v3 : audit du quotidien ---------- */
+S.pen=0;
+/* reprise d'une série ou d'un examen après fermeture */
+const RK="pts-run";
+function saveRun(){if(!run||run.fin)return;try{localStorage.setItem(RK,JSON.stringify({mode:run.mode,title:run.title,i:run.i,t0:run.t0,end:run.end,min:run.min,pen:run.pen,seq:run.seq,items:run.items.map(x=>({id:x.q.id,ord:x.ord,sel:x.sel,done:x.done,flag:x.flag}))}))}catch(e){}}
+function clearRun(){try{localStorage.removeItem(RK)}catch(e){}}
+function savedRun(){try{const r=JSON.parse(localStorage.getItem(RK)||"null");if(!r||!r.items)return null;return r}catch(e){return null}}
+function resumeRun(){const r=savedRun();if(!r)return;const byId=new Map(BANK.concat(S.custom).map(q=>[q.id,q]));const items=r.items.map(x=>({...x,q:byId.get(x.id)})).filter(x=>x.q);if(!items.length){clearRun();return}
+ run={mode:r.mode,title:r.title,items,i:Math.min(r.i,items.length-1),t0:r.t0,end:r.end,min:r.min,pen:0,fin:false,seq:r.seq};if(r.seq!=null)SEQ=seance();clearInterval(timerI);
+ document.body.classList.add("inrun");$("nav").classList.add("hide");if(run.end){if(Date.now()>=run.end){finish();return}timerI=setInterval(tick,1000)}draw()}
+function resumeBanner(){const r=savedRun();if(!r)return"";const n=r.items.filter(x=>x.done||x.sel.length).length;const late=r.end&&Date.now()>=r.end;
+ return `<div class="jourbar" style="background:var(--tape);color:#2b3140"><span><b>${esc(r.title)}</b> en cours : ${n}/${r.items.length} réponses${r.end?(late?" · temps écoulé":" · "+fmt(r.end-Date.now())+" restantes"):""}</span><span class="row"><button data-act="resume">${late?"Voir la note":"Reprendre"}</button><button class="ghost" data-act="dropRun" style="color:#2b3140">Abandonner</button></span></div>`}
+/* révision du jour alignée sur le plan */
+function planCodes(){const k=Math.min(Math.max(weekIdx(),0),PLAN.length-1);const set=new Set();for(let i=0;i<=k;i++){PLAN[i].s.concat(PLAN[i].r,PLAN[i].o).forEach(c=>{if(CH[c])set.add(c)})}return set}
+function dailyPool(){const codes=planCodes(),due=dueList(),seen=new Set(Object.keys(S.q).map(id=>id));
+ const isPsy=q=>CH[q.code]?.m==="psycho";
+ const d=due.filter(q=>!isPsy(q)).slice(0,20);
+ const fresh=shuffle(all().filter(q=>!S.q[q.id]&&codes.has(q.code)&&!isPsy(q)));
+ let out=d.concat(fresh.slice(0,Math.max(0,18-d.length)));
+ const psy=shuffle(all().filter(q=>isPsy(q)&&(!S.q[q.id]||S.q[q.id].due<=Date.now()))).slice(0,Math.min(2,20-out.length));
+ return shuffle(out.concat(psy)).slice(0,20)}
+function startDaily(seq){start(dailyPool(),"train","Révision du jour");if(run)run.seq=seq}
+/* Ma séance : enchaînement */
+function seance(){const k=weekIdx(),dow=new Date().getDay();
+ if(k<0||k>=PLAN.length)return [{l:"Révision du jour",f:()=>startDaily()}];
+ const w=PLAN[k];
+ if(dow===6){if(/Français|Dossier/i.test(w.sam))return [{l:"Épreuve écrite",f:()=>{location.hash="ecrit"}}];if(/Biologie TPPTS/.test(w.sam))return [{l:"QCM des annales de biologie",f:()=>startPreset(3)}];if(/appli/.test(w.sam))return [{l:"Examen blanc de l'appli",f:()=>startPreset(0)}];return []}
+ if(dow===0){const st=[];if(errList().length)st.push({l:"Carnet d'erreurs",f:()=>start(shuffle(errList()).slice(0,20),"train","Carnet d'erreurs")});st.push({l:"Psychotechniques (15 min)",f:()=>startPreset(4)});return st}
+ const sci=w.s.filter(c=>CH[c]&&chapStat(c).tot);const nxt=sci.slice().sort((a,b)=>(chapStat(a).pct??-1)-(chapStat(b).pct??-1))[0];
+ if(dayType()==="long"&&nxt)return [{l:"Fiche "+nxt,fiche:nxt,f:()=>openFiche(nxt)},{l:"20 QCM "+nxt,f:()=>start(pick(all().filter(q=>q.code===nxt),20,true),"train",nxt+" · "+CH[nxt].n)},{l:"Révision du jour",f:()=>startDaily()}];
+ return [{l:"Révision du jour",f:()=>startDaily()}]}
+let SEQ=null;
+function seqGo(i){const st=SEQ&&SEQ[i];if(!st)return;SEQ.i=i;st.f();if(run&&!run.fin)run.seq=i;if(st.fiche){setTimeout(()=>{const a=$("fA");if(a)a.innerHTML=SEQ[i+1]?`<button data-act="seqnext">Fiche lue : ${esc(SEQ[i+1].l)}</button>`:""},0)}}
+function startPreset(i){const b=document.createElement("button");b.dataset.act="preset";b.dataset.p=i;b.hidden=true;document.body.appendChild(b);b.click();b.remove()}
+{const R=results;results=()=>{let h=R();if(SEQ&&run&&run.seq!=null&&SEQ[run.seq+1]){h=`<div class="jourbar" style="background:var(--coBg)"><span><b>Ma séance :</b> étape suivante</span><button data-act="seqnext">Continuer : ${esc(SEQ[run.seq+1].l)}</button></div>`+h}return h}}
+/* séance faite (jours de lecture) : compte pour la série */
+const dayOK=d=>doneOn(d)>=goal()||!!(S.sess||{})[d];
+streak=function(){let d=new Date(),n=0,jokers={};if(!dayOK(ymd(d)))d.setDate(d.getDate()-1);
+ for(let i=0;i<800;i++){const k=ymd(d);if(dayOK(k))n++;else{const wk=isoWeek(d);if(!jokers[wk]&&n>0&&dayOK(ymd(new Date(d.getTime()-DAY))))jokers[wk]=1;else break}d.setDate(d.getDate()-1)}
+ return {n,today:dayOK(ymd(Date.now())),joker:!jokers[isoWeek(new Date())]}};
+/* rappels : agenda seulement si pas de notifications */
+reminderCard=function(){const pc=typeof pushCard==="function"?pushCard():"";const on=S.pushOn&&"Notification" in window&&Notification.permission==="granted";
+ return `<div class="card">${on?`<p style="margin-top:0">Les notifications sont activées : à 15h30 et 18h, seulement si l'appli n'a pas été ouverte dans la journée.</p>`:`<p style="margin-top:0">Rappel dans l'agenda du téléphone, à 15h30 et à 18h, jusqu'à l'écrit du 15 juin. L'agenda sonne tous les jours, même si la séance est faite${typeof SB_ON!=="undefined"&&SB_ON?" : préférez les notifications ci-dessous, qui ne sonnent que si l'appli n'a pas été ouverte":""}.</p><div class="row"><button class="sec" data-act="ics">Ajouter les rappels à mon agenda</button></div>`}${pc}</div>`};
+/* Aujourd'hui = accueil */
+{const TB=todayBlock;todayBlock=()=>{const t=TB();const st=seance();SEQ=st;const today=ymd(Date.now());const wd=new Date().getDay();
+ const btn=st.length?`<div class="row" style="margin-top:4px"><button class="tape" data-act="seance" style="font-size:18px;padding:14px 22px">▶ Ma séance</button><span class="muted">${st.map(s=>esc(s.l)).join(" → ")}</span></div>`:"";
+ const chk=wd!==6?`<label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:0"><input type="checkbox" id="sessDone" style="width:22px;height:22px" ${(S.sess||{})[today]?"checked":""}> Séance faite aujourd'hui (lecture du Dunod, fiche, oral…)</label>`:"";
+ return {...t,html:btn+t.html+chk}}}
+V.accueil=()=>V.jour();
+{const J=V.jour;V.jour=()=>{let h=J();h=h.replace(/<h2>Aujourd'hui, ([^<]*)<\/h2>\s*<p class="muted">[^<]*<\/p>/,`<h2>Aujourd'hui, $1</h2>`);
+ const banner=(typeof SB_ON!=="undefined"&&SB_ON&&!sbCode)?`<div class="jourbar"><span>Téléphone et tablette : reliez vos appareils pour retrouver la même progression.</span><button class="sec" data-go="questions">Configurer</button></div>`:"";
+ return resumeBanner()+h.replace('<section class="today"',banner+'<section class="today"')}}
+/* barre d'onglets et sous-onglets */
+const GROUPS={jour:["jour","accueil"],rev:["entrainement","fiches","carnet"],exa:["examen","oral","ecrit"],plus:["stats","plus","questions","format"]};
+const SUB={rev:[["entrainement","Par chapitre"],["fiches","Fiches"],["carnet","Carnet d'erreurs"]],exa:[["examen","Examens blancs"],["oral","Oral"],["ecrit","Écrits"]],plus:[["stats","Progression"],["questions","Mes questions et synchro"],["format","Le concours"]]};
+const grpOf=v=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(v))||"jour";
+V.plus=()=>V.stats();
+for(const[g,l]of Object.entries(SUB))l.forEach(([v])=>{const f=V[v==="stats"?"stats":v];if(!f)return;const wrap=()=>{const cur=(location.hash||"#").slice(1)||v;return `<div class="subnav" role="tablist">${l.map(([x,t])=>`<a href="#${x}" class="${(cur===x||(cur==="plus"&&x==="stats"))?"on":""}">${t}</a>`).join("")}</div>`+f()};if(v==="stats"){const S0=V.stats;V.stats=()=>{const cur=(location.hash||"#").slice(1);return `<div class="subnav">${l.map(([x,t])=>`<a href="#${x}" class="${(cur===x||((cur==="plus"||cur==="stats")&&x==="stats"))?"on":""}">${t}</a>`).join("")}</div>`+S0()};V.plus=()=>V.stats()}else V[v]=wrap});
+route=function(){if(run){draw();return}const v=(location.hash||"#jour").slice(1);const f=V[v]||V.jour;$("app").innerHTML=f();const g=grpOf(V[v]?v:"jour");
+ document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.g===g))};
+/* format concours */
+{const E=V.entrainement;V.entrainement=()=>E().replace('<div class="grid">',`<label class="card" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:0 0 18px"><input type="checkbox" id="fmtC" style="width:24px;height:24px;flex:none" ${S.fmt?"checked":""}> <span>Format concours : ne pas dire s'il y a une ou plusieurs bonnes réponses <span class="muted">(on coche puis on valide, comme à l'épreuve)</span></span></label><div class="grid">`)}
+/* schémas : agrandir et à compléter */
+for(const k of Object.keys(FICHES))FICHES[k]=FICHES[k].replace(/<\/figcaption><\/figure>/g,`</figcaption><div class="svb"><button class="ghost" data-act="svz">⤢ Agrandir</button><button class="ghost" data-act="svq">À compléter</button></div></figure>`);
+document.body.insertAdjacentHTML("beforeend",`<div class="modal" id="zmodal" role="dialog" aria-modal="true" aria-label="Schéma agrandi"><div class="zbox"><div class="row" style="justify-content:space-between"><span class="muted">Tournez le téléphone pour plus de place</span><button class="sec" data-act="zclose">Fermer</button></div><div id="zB"></div></div></div>`);
+document.head.insertAdjacentHTML("beforeend",`<style>
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));overflow:visible}
+#nav a{border-radius:10px;text-align:center;padding:8px 4px;min-height:52px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute)}#nav a span{font-size:20px;line-height:1}
+#nav a[aria-current]{background:var(--coBg);color:var(--ink)}
+body{padding-bottom:76px}header .wrap{padding-top:14px;padding-bottom:12px}header h1{font-size:clamp(22px,4vw,34px);margin:0}header p{display:none}
+@media(min-width:900px){header p{display:block;margin:6px 0 0}}
+body.inrun header,body.inrun .tape,body.inrun #nav{display:none}body.inrun main{padding-top:14px}body.inrun{padding-bottom:20px}
+.subnav{display:flex;gap:6px;overflow-x:auto;margin:-12px 0 20px}.subnav a{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}.subnav a.on{background:var(--co);border-color:var(--co);color:#fff}
+.svb{display:flex;gap:4px;justify-content:center}.svb button{font-size:13px;padding:4px 8px;min-height:32px}
+.sv.quiz text{fill:var(--coBg)!important;stroke:var(--coBg);stroke-width:7px;stroke-linejoin:round;cursor:pointer}.sv.quiz text.shown{fill:var(--ink)!important;stroke:none}
+#zmodal .zbox{background:var(--bg);border-radius:12px;padding:10px;width:100%;max-width:1100px;max-height:94vh;overflow:auto}#zB .sv{border:0;margin:0}#zB .svb,#zB .flag{display:none}
+</style>`);
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");
+ const tq=ev.target.closest(".sv.quiz text");if(tq){tq.classList.toggle("shown");return}
+ if(ev.target.id==="zmodal"){$("zmodal").classList.remove("on");return}if(!b)return;const a=b.dataset.act;
+ if(a==="resume"){resumeRun()}else if(a==="dropRun"){ask("Abandonner la série en cours ?","Les réponses déjà données sont gardées dans la progression.",()=>{clearRun();route()})}
+ else if(a==="seance"){SEQ=seance();seqGo(0)}else if(a==="seqnext"){const n=(run&&run.seq!=null?run.seq:(SEQ&&SEQ.i)||0)+1;$("fmodal").classList.remove("on");if(run){endRun()}SEQ=SEQ||seance();seqGo(n)}
+ else if(a==="svz"){const f=b.closest(".sv");$("zB").innerHTML=f.outerHTML;$("zB").querySelector(".sv").classList.remove("quiz");$("zmodal").classList.add("on")}
+ else if(a==="zclose"){$("zmodal").classList.remove("on")}
+ else if(a==="svq"){const f=b.closest(".sv");f.classList.toggle("quiz");f.querySelectorAll("text").forEach(t=>t.classList.remove("shown"));b.textContent=f.classList.contains("quiz")?"Tout afficher":"À compléter";if(f.classList.contains("quiz"))toast("Touchez une étiquette pour la révéler")}},true);
+document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="sessDone"){S.sess=S.sess||{};const d=ymd(Date.now());if(t.checked)S.sess[d]=1;else delete S.sess[d];save();route()}else if(t.id==="fmtC"){S.fmt=t.checked;save()}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")$("zmodal").classList.remove("on")});
 
 checkBadges();
 route();
