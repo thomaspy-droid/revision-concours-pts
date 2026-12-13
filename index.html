@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Entraînement concours PTS</title>
 <meta name="claude:search" content="Application d'entraînement aux QCM pour les concours de technicien et technicien principal de police technique et scientifique. On y révise par chapitre (mathématiques, chimie, biologie, psychotechniques, culture police scientifique, procédure pénale), on passe des examens blancs chronométrés avec correction expliquée et on suit sa progression. On peut ajouter ses propres questions. Interface aux tons pastel bleu et jaune doux, façon outil de révision type quiz ou banque de QCM.">
 <link rel="manifest" href="manifest.json">
@@ -5055,6 +5055,7 @@ route=function(){if(run){draw();return}const v=(location.hash||"#jour").slice(1)
 /* schémas : agrandir et à compléter */
 for(const k of Object.keys(FICHES))FICHES[k]=FICHES[k].replace(/<\/figcaption><\/figure>/g,`</figcaption><div class="svb"><button class="ghost" data-act="svz">⤢ Agrandir</button><button class="ghost" data-act="svq">À compléter</button></div></figure>`);
 document.body.insertAdjacentHTML("beforeend",`<div class="modal" id="zmodal" role="dialog" aria-modal="true" aria-label="Schéma agrandi"><div class="zbox"><div class="row" style="justify-content:space-between"><span class="muted">Tournez le téléphone pour plus de place</span><button class="sec" data-act="zclose">Fermer</button></div><div id="zB"></div></div></div>`);
+(()=>{const m=document.querySelector('meta[name=viewport]');if(m&&!/viewport-fit/.test(m.content))m.content+=", viewport-fit=cover"})();
 document.head.insertAdjacentHTML("beforeend",`<style>
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));overflow:visible}
 #nav a{border-radius:10px;text-align:center;padding:8px 4px;min-height:52px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mute)}#nav a span{font-size:20px;line-height:1}
@@ -5062,7 +5063,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 body{padding-bottom:76px}header .wrap{padding-top:14px;padding-bottom:12px}header h1{font-size:clamp(22px,4vw,34px);margin:0}header p{display:none}
 @media(min-width:900px){header p{display:block;margin:6px 0 0}}
 body.inrun header,body.inrun .tape,body.inrun #nav{display:none}body.inrun main{padding-top:14px}body.inrun{padding-bottom:20px}
-.subnav{display:flex;gap:6px;overflow-x:auto;margin:-12px 0 20px}.subnav a{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}.subnav a.on{background:var(--co);border-color:var(--co);color:#fff}
+.subnav{display:flex;flex-wrap:wrap;gap:6px;margin:-12px 0 20px}@media(max-width:560px){.chap{grid-template-columns:3.2em minmax(0,1fr)}.chap>.row{grid-column:2/-1;justify-content:flex-start!important}.modal{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}}.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.subnav a{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}.subnav a.on{background:var(--co);border-color:var(--co);color:#fff}
 .svb{display:flex;gap:4px;justify-content:center}.svb button{font-size:13px;padding:4px 8px;min-height:32px}
 .sv.quiz text{fill:var(--coBg)!important;stroke:var(--coBg);stroke-width:7px;stroke-linejoin:round;cursor:pointer}.sv.quiz text.shown{fill:var(--ink)!important;stroke:none}
 #zmodal .zbox{background:var(--bg);border-radius:12px;padding:10px;width:100%;max-width:1100px;max-height:94vh;overflow:auto}#zB .sv{border:0;margin:0}#zB .svb,#zB .flag{display:none}
