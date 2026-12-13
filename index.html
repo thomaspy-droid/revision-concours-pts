@@ -4961,25 +4961,37 @@ if(SB_ON){
 /* ---------- signaler une erreur (discret) ---------- */
 const FLAG=(kind,target,label)=>`<button class="flag" data-act="rep" data-k="${kind}" data-t="${esc(target)}" data-l="${esc(label)}" title="Signaler une erreur" aria-label="Signaler une erreur"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 15V2m0 0h8l-1.6 3L11 8H3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>`;
 document.head.insertAdjacentHTML("beforeend",`<style>.flag{background:none;border:0;color:var(--mute);opacity:.55;padding:6px;min-height:0;min-width:0;line-height:0;cursor:pointer;border-radius:6px}.flag:hover,.flag:focus-visible{opacity:1}.expl{position:relative;padding-right:34px}.expl>.flag{position:absolute;top:2px;right:2px}.sv{position:relative}.sv>.flag{position:absolute;top:2px;right:2px}</style>`);
-document.body.insertAdjacentHTML("beforeend",`<div class="modal" id="rmodal" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="card"><h3 id="rT">Signaler une erreur</h3><p class="muted" id="rL" style="margin-top:0"></p><label for="rM">Qu'est-ce qui ne va pas ?</label><textarea id="rM" maxlength="1000" style="min-height:90px" placeholder="Ex. : la bonne réponse devrait être B, car…"></textarea><div class="row" style="margin-top:12px"><button data-act="repsend">Envoyer</button><button class="sec" data-act="repno">Annuler</button></div></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div class="modal" id="rmodal" role="dialog" aria-modal="true" aria-label="Signaler ou demander"><div class="card"><div class="row" role="group" aria-label="Type de message" style="gap:6px;margin-bottom:10px"><button class="sec" data-act="repmode" data-m="err" id="rmE">Signaler une erreur</button><button class="sec" data-act="repmode" data-m="ask" id="rmA">Poser une question</button></div><p class="muted" id="rL" style="margin-top:0"></p><label for="rM" id="rQ">Qu'est-ce qui ne va pas ?</label><textarea id="rM" maxlength="1500" style="min-height:100px"></textarea><p class="muted" id="rH" style="margin:6px 0 0"></p><div class="row" style="margin-top:12px"><button data-act="repsend">Envoyer</button><button class="sec" data-act="repno">Annuler</button></div></div></div>`);
 let repCtx=null;
 const repRpc=async(fn,body)=>{if(typeof rpc==="function"&&typeof SB_ON!=="undefined"&&SB_ON)return rpc(fn,body);return undefined};
+function repMode(m){repCtx.mode=m;$("rmE").className=m==="err"?"":"sec";$("rmA").className=m==="ask"?"":"sec";$("rQ").textContent=m==="ask"?"Votre question":"Qu'est-ce qui ne va pas ?";
+ $("rM").placeholder=m==="ask"?"Ex. : pourquoi le pH augmente de 1 quand on dilue 10 fois ?":"Ex. : la bonne réponse devrait être B, car…";$("rH").textContent=m==="ask"?"Réponse courte dans la soirée, avec un renvoi vers la fiche et les pages du Dunod, dans Fiches > Mes questions au prof.":"Vérifié et corrigé dans la soirée.";$("rmE").classList.toggle("hide",!repCtx.t)}
 async function repSend(){const msg=$("rM").value.trim();if(msg.length<3){toast("Écrivez une phrase");return}
- const r={t:Date.now(),kind:repCtx.k,target:repCtx.t,label:repCtx.l,msg,status:"new"};S.reports=S.reports||[];
- try{const id=await repRpc("add_report",{p_target:repCtx.t,p_kind:repCtx.k,p_msg:msg,p_ver:repCtx.l.slice(0,200)});if(id)r.id=id}catch(e){console.warn(e)}
+ const kind=repCtx.mode==="ask"?"ask":repCtx.k,target=repCtx.t||"général";
+ const r={t:Date.now(),kind,target,label:repCtx.l||"",msg,status:"new"};S.reports=S.reports||[];
+ try{let id;try{id=await repRpc("add_report2",{p_target:target,p_kind:kind,p_msg:msg,p_ver:(repCtx.l||"").slice(0,200),p_code:(typeof sbCode!=="undefined"&&sbCode)||null})}catch(e){if(kind!=="ask")id=await repRpc("add_report",{p_target:target,p_kind:kind,p_msg:msg,p_ver:(repCtx.l||"").slice(0,200)});else throw e}if(!id&&kind!=="ask")id=await repRpc("add_report",{p_target:target,p_kind:kind,p_msg:msg,p_ver:(repCtx.l||"").slice(0,200)});if(id)r.id=id}catch(e){console.warn(e)}
  if(!r.id&&db&&uid){r.lid="r"+Date.now().toString(36);try{await db.doc("data/users/"+uid+"/lists/reports/"+r.lid).set({t:r.t,kind:r.kind,target:r.target,label:r.label,msg,status:"new"})}catch(e){console.warn(e)}}
- S.reports.push(r);save();$("rmodal").classList.remove("on");toast(r.id||r.lid?"Merci, c'est noté : la correction arrivera sous 24 h":"Merci, c'est noté sur cet appareil")}
+ S.reports.push(r);save();$("rmodal").classList.remove("on");toast(!(r.id||r.lid)?"Enregistré sur cet appareil seulement (pas de connexion)":kind==="ask"?"Question envoyée : réponse dans la soirée":"Merci, c'est noté : la correction arrivera dans la soirée");if((location.hash||"").includes("fiches"))route()}
 async function repCheck(){const P=(S.reports||[]).filter(r=>r.status!=="done");if(!P.length)return;let done=[];
  try{const ids=P.filter(r=>r.id).map(r=>r.id);if(ids.length){const l=await repRpc("get_reports",{p_ids:ids});(l||[]).forEach(x=>{if(x.status==="done"){const r=P.find(y=>y.id===x.id);if(r){r.status="done";r.reply=x.reply;done.push(r)}}})}}catch(e){console.warn(e)}
  try{if(db&&uid)for(const r of P.filter(r=>r.lid)){const s=await db.doc("data/users/"+uid+"/lists/reports/"+r.lid).get();if(s.exists&&s.data().status==="done"){r.status="done";r.reply=s.data().reply;done.push(r)}}}catch(e){console.warn(e)}
- if(done.length){save();setTimeout(()=>toast("Corrigé, merci ! "+(done.length>1?done.length+" signalements traités":(done[0].reply||"").slice(0,90))),1200)}}
+ if(done.length){save();const asks=done.filter(r=>r.kind==="ask");setTimeout(()=>toast(asks.length?"Réponse à votre question : voir Fiches > Mes questions au prof":"Corrigé, merci ! "+(done.length>1?done.length+" signalements traités":(done[0].reply||"").slice(0,90))),1200);if(!run&&(location.hash||"").includes("fiches"))route()}}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
- if(a==="rep"){ev.stopPropagation();repCtx={k:b.dataset.k,t:b.dataset.t,l:b.dataset.l};$("rL").textContent=b.dataset.l;$("rM").value="";$("rmodal").classList.add("on");$("rM").focus()}
+ if(a==="rep"){ev.stopPropagation();repCtx={k:b.dataset.k,t:b.dataset.t,l:b.dataset.l};$("rL").textContent=b.dataset.l?"À propos de : "+b.dataset.l:"";$("rM").value="";repMode(b.dataset.m||"err");$("rmodal").classList.add("on");$("rM").focus()}
+ else if(a==="repmode"){repMode(b.dataset.m)}
  else if(a==="repno"){$("rmodal").classList.remove("on")}else if(a==="repsend"){repSend()}},true);
 /* drapeaux sur les schémas et dans l'en-tête des fiches */
 for(const[k,v]of Object.entries(SCHEMAS))if(v.length&&FICHES[k])FICHES[k]=FICHES[k].replace(/<figure class="sv">([\s\S]*?)<figcaption>([^<]*)<\/figcaption><\/figure>/g,(m,body,cap)=>`<figure class="sv">${FLAG("schema",k+" : "+cap,"Schéma "+k+" : "+cap)}${body}<figcaption>${cap}</figcaption></figure>`);
 {const of=openFiche;openFiche=c=>{of(c);const h=$("fT");if(h&&FICHES[c]&&!h.parentNode.querySelector(".flag"))h.insertAdjacentHTML("afterend",FLAG("fiche",c,"Fiche "+c+" : "+(CH[c]?.n||"")));else if(h){const f=h.parentNode.querySelector(".flag");f.dataset.t=c;f.dataset.l="Fiche "+c+" : "+(CH[c]?.n||"")}}}
 setTimeout(repCheck,2500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")repCheck()});
+
+/* Mes questions au prof (onglet Fiches) */
+const linkCodes=t=>esc(t).replace(/\b(PSY[1-4]|SB[1-8]|M[1-8]|C10|C[1-9]|B[1-7]|P[1-5])\b/g,(m)=>FICHES[m]?`<button class="ghost" style="padding:0 2px;min-height:0" data-act="fiche" data-c="${m}">${m}</button>`:m);
+function profCard(){const l=(S.reports||[]).filter(r=>r.kind==="ask").slice().reverse();
+ return `<h2 style="margin-top:30px">Mes questions au prof</h2><p class="muted">Une question sur le cours ? Elle reçoit chaque soir une réponse courte, avec un renvoi vers la fiche et les pages du Dunod.</p>
+ <div class="row" style="margin-bottom:12px"><button class="sec" data-act="rep" data-m="ask" data-k="ask" data-t="" data-l="">Poser une question</button></div>
+ <div class="list">${l.length?l.map(r=>`<div class="item"><div class="row"><span class="muted">${new Date(r.t).toLocaleDateString("fr-FR")}${r.label?" · "+esc(r.label):""}</span><span class="tag">${r.status==="done"?"répondu":"en attente"}</span></div><p style="margin:8px 0;font-weight:600">${esc(r.msg)}</p>${r.reply?`<div class="expl ok" style="margin-top:6px">${linkCodes(r.reply)}</div>`:""}</div>`).join(""):`<p class="muted">Aucune question pour l'instant.</p>`}</div>`}
+{const fv=V.fiches;V.fiches=()=>fv()+profCard()}
 
 checkBadges();
 route();
