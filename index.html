@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entraînement concours PTS</title>
+<meta name="claude:search" content="Application d'entraînement aux QCM pour les concours de technicien et technicien principal de police technique et scientifique. On y révise par chapitre (mathématiques, chimie, biologie, psychotechniques, culture police scientifique, procédure pénale), on passe des examens blancs chronométrés avec correction expliquée et on suit sa progression. On peut ajouter ses propres questions. Interface aux tons pastel bleu et jaune doux, façon outil de révision type quiz ou banque de QCM.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#dfe6f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Concours PTS">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#151a24);--ink:light-dark(#2b3140,#e6e9f0);--mute:light-dark(#6b7383,#a3abbb);--line:light-dark(#e6e3dc,#2c3445);--card:light-dark(#f2f1ec,#1d2331);--co:light-dark(#5a72c4,#9fb1e8);--coBg:light-dark(#dfe6f7,#252f4a);--tape:light-dark(#f6dd8a,#d9c071);--ok:light-dark(#4f9a6e,#8ccfa5);--okBg:light-dark(#eaf4ee,#1f3329);--ko:light-dark(#c4676b,#e8999b);--koBg:light-dark(#f9ecec,#3a2427)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+h2{font-size:clamp(22px,3vw,28px);font-weight:800}
+h3{font-size:18px;font-weight:600}
+a{color:var(--co)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--coBg);color:var(--ink)}
+header .wrap{padding-top:22px;padding-bottom:0}
+header p{margin:0 0 14px;color:var(--mute);max-width:60ch}
+.tape{height:6px;background:var(--tape)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding:36px 20px 60px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--co);color:#fff}
+button.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.ghost{background:none;color:var(--co);padding:8px 10px}
+button.tape{background:var(--tape);color:#2b3140;height:auto}
+button:disabled{opacity:.45;cursor:default}.opt:disabled{opacity:1;cursor:default}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:120px;resize:vertical}
+label{font-weight:600;font-size:14px;display:block;margin:12px 0 4px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.card{background:var(--card);border-radius:14px;padding:20px}
+.hero{display:grid;gap:22px;align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-bottom:28px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.today{background:var(--coBg);color:var(--ink);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.today .big{font:800 clamp(54px,9vw,88px)/1 Archivo,sans-serif}
+.today p{margin:0;color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi b{display:block;font:800 30px/1.1 Archivo,sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--co)}
+.bar i.lo{background:var(--ko)}.bar i.mid{background:#e0a100}.bar i.hi{background:var(--ok)}
+.mrow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.mrow small{color:var(--mute);text-align:end}
+.muted{color:var(--mute);font-size:14px}
+.chap{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.chap code{font:600 13px Inter;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 6px;text-align:center}
+.chap .bar{margin-top:6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.timer{font:800 28px Archivo,sans-serif;padding:6px 14px;border-radius:10px;background:var(--tape);color:#2b3140}
+.timer.low{background:var(--ko);color:#fff}
+.qtext{font-size:clamp(19px,2.4vw,23px);font-weight:600;margin:10px 0 18px;max-width:60ch;white-space:pre-wrap}
+.opts{display:grid;gap:10px;max-width:760px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:start;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:500;width:100%}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--co)}.opt.sel .k{background:var(--co);border-color:var(--co);color:#fff}
+.opt.good{border-color:var(--ok);background:var(--okBg)}.opt.bad{border-color:var(--ko);background:var(--koBg)}
+.expl{margin-top:16px;max-width:760px;border-left:5px solid var(--co);padding:12px 16px;background:var(--card);border-radius:0 10px 10px 0}
+.expl.ok{border-color:var(--ok)}.expl.ko{border-color:var(--ko)}
+.navq{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px}
+.navq button{min-width:40px;min-height:40px;padding:4px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:14px}
+.navq button.ans{background:var(--co);color:#fff;border-color:var(--co)}
+.navq button.flag{outline:3px solid var(--tape)}
+.navq button.cur{box-shadow:0 0 0 3px var(--ink) inset}
+.navq button.good{background:var(--ok);color:#fff;border-color:var(--ok)}.navq button.bad{background:var(--ko);color:#fff;border-color:var(--ko)}
+.score{font:800 clamp(60px,10vw,96px)/1 Archivo,sans-serif;color:var(--co)}
+.preset{display:flex;flex-direction:column;gap:8px}
+.preset p{margin:0;flex:1}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border-radius:12px;padding:14px 16px}
+.item .row{justify-content:space-between}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.modal .card{background:var(--bg);max-width:460px;width:100%}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;display:none;z-index:10}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line)}
+pre{background:var(--card);padding:12px;border-radius:8px;font-size:14px;white-space:pre-wrap}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:18px 0;color:var(--mute);font-size:13px}
+.hide{display:none!important}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi b{font-size:24px}.mrow{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Entraînement concours PTS</h1>
+  <p>QCM pour les concours de technicien et technicien principal de police technique et scientifique : révisions par chapitre, examens blancs chronométrés, carnet d'erreurs.</p>
+  <nav id="nav">
+   <a href="#accueil">Accueil</a><a href="#entrainement">Par chapitre</a><a href="#examen">Examen blanc</a><a href="#carnet">Carnet d'erreurs</a><a href="#questions">Mes questions</a><a href="#stats">Progression</a><a href="#format">Le concours</a>
+  </nav>
+ </div>
+</header>
+<div class="tape" aria-hidden="true"></div>
+<main class="wrap" id="app"><p>Chargement…</p></main>
+<footer><div class="wrap"><span id="sync">Progression enregistrée sur cet appareil (pensez à « Copier ma sauvegarde » pour la transférer).</span> Questions de départ rédigées pour l'entraînement, ce ne sont pas des sujets officiels.</div></footer>
+<div class="modal" id="modal"><div class="card"><h3 id="mTitle"></h3><p id="mText"></p><div class="row"><button id="mOk">Confirmer</button><button class="sec" id="mNo">Annuler</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const BANK_RAW = [
+// ===== MATHÉMATIQUES =====
+["maths","M2","Quelle est la dérivée de f(x) = x³ − 2x ?",["3x² − 2","3x² − 2x","x² − 2","3x − 2"],0,"(xⁿ)' = n·xⁿ⁻¹ donc (x³)' = 3x² et (−2x)' = −2."],
+["maths","M4","Une primitive de f(x) = 2x + 1 est :",["x² + x","2","x² + 1","2x² + x"],0,"La dérivée de x² + x vaut 2x + 1. Toutes les primitives s'écrivent x² + x + C."],
+["maths","M3","Combien vaut ln(e³) ?",["3","e³","1/3","3e"],0,"ln et exp sont réciproques : ln(eᵃ) = a."],
+["maths","M3","Combien vaut e^(ln 5) ?",["5","ln 5","e⁵","1/5"],0,"exp(ln a) = a pour tout a > 0."],
+["maths","M3","Quelle est la solution de l'équation eˣ = 4 ?",["x = ln 4","x = 4/e","x = e⁴","x = 2"],0,"On applique ln aux deux membres : x = ln 4 ≈ 1,386."],
+["maths","M3","Quelle est la solution de ln(x) = 0 ?",["x = 1","x = 0","x = e","Aucune solution"],0,"ln(1) = 0, et ln est strictement croissante sur ]0 ; +∞[, donc la solution est unique."],
+["maths","M3","Quelle est la dérivée de g(x) = e^(3x) ?",["3e^(3x)","e^(3x)","3x·e^(3x−1)","e^(3x)/3"],0,"(e^u)' = u'·e^u avec u = 3x, u' = 3."],
+["maths","M3","Quelle est la dérivée de h(x) = ln(x) sur ]0 ; +∞[ ?",["1/x","ln(x)/x","x","eˣ"],0,"Résultat de cours : (ln x)' = 1/x."],
+["maths","M2","Si f'(x) > 0 pour tout x d'un intervalle I, alors :",["f est strictement croissante sur I","f est positive sur I","f est décroissante sur I","f admet un maximum sur I"],0,"Le signe de la dérivée donne le sens de variation, pas le signe de la fonction."],
+["maths","M3","Quelle est la limite de e^(−x) quand x tend vers +∞ ?",["0","+∞","1","−∞"],0,"e^(−x) = 1/eˣ et eˣ tend vers +∞."],
+["maths","M3","Quelle est la limite de ln(x)/x quand x tend vers +∞ ?",["0","+∞","1","Elle n'existe pas"],0,"Croissance comparée : x l'emporte sur ln(x)."],
+["maths","M4","Combien vaut l'intégrale de 0 à 1 de x dx ?",["1/2","1","2","0"],0,"Une primitive est x²/2 : [x²/2] de 0 à 1 = 1/2. C'est l'aire d'un triangle de base 1 et de hauteur 1."],
+["maths","M4","Combien vaut l'intégrale de 0 à 2 de 3x² dx ?",["8","12","6","4"],0,"Une primitive est x³ : 2³ − 0³ = 8."],
+["maths","M4","Quelle fonction est solution de y' = 2y avec y(0) = 3 ?",["y = 3e^(2x)","y = 2e^(3x)","y = 3e^x + 2","y = e^(2x) + 3"],0,"Les solutions de y' = ay sont C·e^(ax). La condition y(0) = 3 donne C = 3."],
+["maths","M1","Suite géométrique de premier terme u₀ = 3 et de raison q = 2. Combien vaut u₄ ?",["48","24","11","96"],0,"uₙ = u₀·qⁿ = 3 × 2⁴ = 48."],
+["maths","M1","Combien vaut la somme 1 + 2 + 4 + … + 2⁹ ?",["1 023","1 024","512","2 047"],0,"Somme géométrique : (2¹⁰ − 1)/(2 − 1) = 1 023."],
+["maths","M1","Un prix augmente de 20 %, puis baisse de 20 %. Au total, il a :",["baissé de 4 %","retrouvé sa valeur","augmenté de 4 %","baissé de 2 %"],0,"Coefficient global : 1,2 × 0,8 = 0,96, soit −4 %."],
+["maths","M5","On lance deux dés équilibrés. Probabilité que la somme fasse 7 :",["1/6","7/36","1/12","1/36"],0,"6 couples sur 36 : (1,6), (2,5), (3,4), (4,3), (5,2), (6,1)."],
+["maths","M5","Une urne contient 3 boules rouges et 2 bleues. On tire 2 boules sans remise. Probabilité d'obtenir 2 rouges :",["3/10","9/25","2/5","3/5"],0,"3/5 × 2/4 = 6/20 = 3/10."],
+["maths","M5","X suit la loi uniforme sur [0 ; 10]. Combien vaut P(X ≤ 3) ?",["0,3","0,03","3","1/3"],0,"Loi uniforme : P(X ≤ 3) = (3 − 0)/(10 − 0)."],
+["maths","M5","X suit une loi exponentielle de paramètre λ. Son espérance vaut :",["1/λ","λ","λ²","e^(−λ)"],0,"Résultat de cours : E(X) = 1/λ."],
+["maths","M5","X suit une loi exponentielle de paramètre λ = 0,5. P(X > 2) vaut environ :",["0,37","0,63","0,5","0,14"],0,"P(X > t) = e^(−λt) = e^(−1) ≈ 0,368."],
+["maths","M5","X suit la loi normale N(μ ; σ²). P(μ − 2σ ≤ X ≤ μ + 2σ) vaut environ :",["0,95","0,68","0,99","0,50"],0,"Repères à retenir : environ 0,68 à ±1σ, 0,95 à ±2σ, 0,997 à ±3σ."],
+["maths","M5","X suit la loi binomiale B(100 ; 0,5). Son espérance et son écart-type valent :",["50 et 5","50 et 25","25 et 5","50 et 0,5"],0,"E = np = 50 ; V = np(1 − p) = 25 ; σ = √25 = 5."],
+["maths","M6","On observe une fréquence f = 0,40 sur un échantillon de n = 100. L'intervalle de confiance à 95 % (formule f ± 1/√n) est :",["[0,30 ; 0,50]","[0,39 ; 0,41]","[0,36 ; 0,44]","[0,20 ; 0,60]"],0,"1/√100 = 0,1, donc [0,40 − 0,1 ; 0,40 + 0,1]."],
+["maths","M6","Pour p = 0,5 et n = 400, l'intervalle de fluctuation à 95 % p ± 1,96·√(p(1−p)/n) vaut environ :",["[0,451 ; 0,549]","[0,40 ; 0,60]","[0,495 ; 0,505]","[0,475 ; 0,525]"],0,"√(0,25/400) = 0,025 ; 1,96 × 0,025 ≈ 0,049."],
+["maths","M5","La droite d'ajustement par la méthode des moindres carrés passe toujours par :",["le point moyen (x̄ ; ȳ)","l'origine du repère","le premier point du nuage","le point le plus haut du nuage"],0,"Propriété de cours : elle passe par G(x̄ ; ȳ)."],
+["maths","M5","Un coefficient de corrélation linéaire r = −0,97 indique :",["une forte liaison linéaire décroissante","l'absence de lien","une faible liaison croissante","une erreur de calcul"],0,"|r| proche de 1 indique une forte corrélation linéaire, le signe négatif une tendance décroissante."],
+
+// ===== BIOLOGIE / SVT =====
+["svt","B1","Une cellule humaine diploïde subit une mitose. On obtient :",["2 cellules diploïdes génétiquement identiques","4 cellules haploïdes","2 cellules haploïdes","4 cellules diploïdes différentes"],0,"La mitose conserve le nombre de chromosomes et l'information génétique."],
+["svt","B1","La méiose produit à partir d'une cellule diploïde :",["4 cellules haploïdes","2 cellules diploïdes","4 cellules diploïdes","2 cellules haploïdes identiques"],0,"Deux divisions successives ; brassages inter- et intrachromosomiques."],
+["svt","B1","Combien de chromosomes compte une cellule somatique humaine ?",["46","23","44","48"],0,"23 paires : 22 paires d'autosomes et 1 paire de chromosomes sexuels."],
+["svt","B2","Quelle base azotée est présente dans l'ARN mais pas dans l'ADN ?",["Uracile","Thymine","Adénine","Cytosine"],0,"Dans l'ARN, l'uracile (U) remplace la thymine (T)."],
+["svt","B2","Le brin complémentaire de la séquence d'ADN 5'-ATGC-3' est :",["3'-TACG-5'","3'-ATGC-5'","3'-UACG-5'","3'-GCAT-5'"],0,"Appariements A–T et G–C, brins antiparallèles."],
+["svt","B2","Chez les eucaryotes, la transcription a lieu :",["dans le noyau","dans le cytoplasme, sur les ribosomes","dans l'appareil de Golgi","dans la membrane plasmique"],0,"L'ARNm est produit dans le noyau puis exporté vers le cytoplasme pour la traduction."],
+["svt","B2","Un codon est formé de :",["3 nucléotides","2 nucléotides","1 acide aminé","20 nucléotides"],0,"4³ = 64 codons possibles pour 20 acides aminés et des codons stop."],
+["svt","B2","On dit que le code génétique est redondant (dégénéré) car :",["plusieurs codons peuvent coder le même acide aminé","un codon code plusieurs acides aminés","il diffère selon les espèces","il contient des codons stop"],0,"61 codons sens pour 20 acides aminés."],
+["svt","B2","Quel est le codon d'initiation de la traduction ?",["AUG","UAA","UGA","GGG"],0,"AUG code la méthionine et marque le début de la traduction. UAA, UAG et UGA sont des codons stop."],
+["svt","B2","Une mutation ponctuelle qui modifie un codon sans changer l'acide aminé est dite :",["silencieuse","non-sens","faux-sens","décalante"],0,"C'est possible grâce à la redondance du code génétique."],
+["svt","B2","L'insertion d'un seul nucléotide dans une séquence codante provoque en général :",["un décalage du cadre de lecture","aucune modification de la protéine","la duplication du gène","un changement d'un seul acide aminé"],0,"Tous les codons situés en aval sont lus différemment."],
+["svt","B2","Dans l'ordre, les trois étapes d'un cycle de PCR sont :",["dénaturation, hybridation des amorces, élongation","élongation, dénaturation, hybridation","hybridation, élongation, dénaturation","transcription, traduction, réplication"],0,"Environ 95 °C, puis 50–65 °C, puis 72 °C."],
+["svt","B2","L'enzyme utilisée en PCR est la Taq polymérase car elle est :",["thermostable","plus rapide que toutes les autres","capable de traduire l'ARN","sans besoin d'amorces"],0,"Elle provient d'une bactérie thermophile et résiste aux 95 °C de la dénaturation."],
+["svt","B2","En partant d'une seule molécule d'ADN, combien de copies obtient-on (en théorie) après 10 cycles de PCR ?",["1 024","20","100","512"],0,"Doublement à chaque cycle : 2¹⁰ = 1 024."],
+["svt","B2","En génétique judiciaire, les profils ADN reposent principalement sur l'analyse :",["de microsatellites (STR)","du gène de l'insuline","de l'ARN messager","du groupe sanguin ABO"],0,"Les STR sont de courtes séquences répétées, très variables d'un individu à l'autre."],
+["svt","B2","L'ADN mitochondrial est transmis :",["uniquement par la mère","uniquement par le père","par les deux parents","uniquement aux garçons"],0,"Les mitochondries de l'embryon proviennent de l'ovocyte. Utile quand l'ADN nucléaire est dégradé (cheveux sans bulbe, os)."],
+["svt","B3","Deux parents hétérozygotes pour une maladie autosomique récessive. Risque pour chaque enfant d'être atteint :",["1/4","1/2","3/4","0"],0,"Aa × Aa donne AA, Aa, Aa, aa : 1 cas sur 4."],
+["svt","B3","Une maladie récessive liée au chromosome X (ex. hémophilie) touche plus souvent :",["les hommes","les femmes","les deux sexes à égalité","uniquement les enfants"],0,"Les hommes (XY) n'ont qu'un seul X : un allèle muté suffit."],
+["svt","B3","Une personne de groupe sanguin AB possède les allèles A et B qui sont :",["codominants","récessifs","dominés par O","liés à l'X"],0,"Les deux allèles s'expriment. O est récessif."],
+["svt","B4","Chez la femme, la fécondation a lieu le plus souvent :",["dans la trompe (oviducte)","dans l'utérus","dans l'ovaire","dans le col de l'utérus"],0,"L'embryon migre ensuite vers l'utérus pour s'y implanter."],
+["svt","B4","Le sexe génétique de l'enfant est déterminé par :",["le chromosome sexuel du spermatozoïde","le chromosome sexuel de l'ovocyte","la température","l'alimentation de la mère"],0,"L'ovocyte porte toujours un X ; le spermatozoïde porte X ou Y."],
+["svt","B5","Quelle caractéristique correspond à l'immunité innée ?",["Elle est rapide et non spécifique","Elle produit des anticorps spécifiques","Elle repose sur la mémoire immunitaire","Elle n'existe que chez les vertébrés"],0,"Réaction inflammatoire et phagocytose en quelques heures, présentes dès la naissance."],
+["svt","B5","Quelles cellules produisent les anticorps ?",["Les plasmocytes, issus des lymphocytes B","Les lymphocytes T CD8","Les globules rouges","Les macrophages"],0,"Après activation, les LB se différencient en plasmocytes sécréteurs d'anticorps."],
+["svt","B5","Le VIH infecte principalement :",["les lymphocytes T CD4","les globules rouges","les plaquettes","les lymphocytes B"],0,"La chute des LT CD4 (auxiliaires) affaiblit toute la réponse adaptative : c'est le SIDA."],
+["svt","B5","La vaccination protège durablement grâce à :",["la production de cellules mémoire","la destruction de toutes les bactéries","l'injection d'antibiotiques","la fièvre qu'elle provoque"],0,"Lors d'un second contact, la réponse est plus rapide et plus intense."],
+["svt","B5","Un anticorps (immunoglobuline) est formé de :",["2 chaînes lourdes et 2 chaînes légères","une seule chaîne","3 chaînes identiques","ARN et protéines"],0,"Structure en Y ; les sites de fixation de l'antigène sont aux extrémités des bras."],
+["svt","B5","Les lymphocytes T CD8 activés deviennent :",["des lymphocytes T cytotoxiques","des plasmocytes","des macrophages","des globules rouges"],0,"Ils détruisent les cellules infectées ou cancéreuses."],
+["svt","B7","Pourquoi un antibiotique ne soigne-t-il pas la grippe ?",["La grippe est due à un virus","La grippe est due à un champignon","Les antibiotiques sont interdits l'hiver","La grippe n'est pas contagieuse"],0,"Les antibiotiques agissent sur les bactéries, pas sur les virus."],
+["svt","B7","L'apparition de bactéries résistantes aux antibiotiques s'explique par :",["la sélection de bactéries mutantes résistantes","l'adaptation volontaire des bactéries","la transformation des virus en bactéries","l'immunité du patient"],0,"Les antibiotiques éliminent les bactéries sensibles ; les mutantes résistantes survivent et prolifèrent."],
+["svt","B7","Le vaccin contre la grippe doit être renouvelé chaque année car :",["le virus varie (mutations de ses antigènes)","l'immunité dure exactement un an","le vaccin est un antibiotique","la grippe est bactérienne"],0,"Les antigènes de surface du virus changent régulièrement."],
+["svt","B6","La cancérisation d'une cellule résulte généralement :",["d'une accumulation de mutations","d'une seule infection bactérienne","d'un manque de vitamines","d'une division par méiose"],0,"Des agents mutagènes (UV, tabac, certains virus) favorisent ces mutations ; la cellule prolifère sans contrôle."],
+
+// ===== CHIMIE =====
+["chimie","C3","On dissout 0,2 mol de soluté dans 500 mL de solution. La concentration molaire vaut :",["0,4 mol/L","0,1 mol/L","100 mol/L","0,2 mol/L"],0,"C = n/V = 0,2/0,500 = 0,4 mol/L."],
+["chimie","C3","Pour diluer 10 fois une solution mère et obtenir 100 mL de solution fille, on prélève :",["10 mL de solution mère","1 mL de solution mère","90 mL de solution mère","100 mL de solution mère"],0,"C₁V₁ = C₂V₂ donc V₁ = V₂/10 = 10 mL, à compléter jusqu'au trait de jauge d'une fiole de 100 mL."],
+["chimie","C3","Quelle masse de NaCl (M = 58,5 g/mol) correspond à 0,1 mol ?",["5,85 g","58,5 g","0,585 g","585 g"],0,"m = n × M = 0,1 × 58,5."],
+["chimie","C3","La concentration en masse Cm et la concentration molaire C sont liées par :",["Cm = C × M","Cm = C / M","Cm = C × V","Cm = n × V"],0,"Cm en g/L = C en mol/L × M en g/mol."],
+["chimie","C3","Quelle verrerie utilise-t-on pour préparer une solution de volume précis ?",["Une fiole jaugée","Un bécher","Un erlenmeyer","Une éprouvette graduée"],0,"La fiole jaugée donne le volume le plus précis ; le bécher sert seulement de récipient."],
+["chimie","C3","Masse molaire de l'eau H₂O (H = 1 ; O = 16 g/mol) :",["18 g/mol","17 g/mol","16 g/mol","34 g/mol"],0,"2 × 1 + 16 = 18 g/mol."],
+["chimie","C1","Le noyau de carbone 14 (Z = 6, A = 14) contient :",["6 protons et 8 neutrons","14 protons et 6 neutrons","6 protons et 14 neutrons","8 protons et 6 neutrons"],0,"Z = nombre de protons ; N = A − Z = 8."],
+["chimie","C1","Deux isotopes d'un même élément ont :",["le même Z mais un A différent","le même A mais un Z différent","le même nombre de neutrons","des propriétés chimiques très différentes"],0,"Même nombre de protons, nombre de neutrons différent."],
+["chimie","C2","Quel est l'élément le plus électronégatif ?",["Le fluor","Le carbone","Le sodium","L'hydrogène"],0,"Le fluor est en haut à droite de la classification (gaz nobles exclus)."],
+["chimie","C2","Dans la molécule d'eau, l'atome d'oxygène porte :",["2 doublets liants et 2 doublets non liants","4 doublets liants","1 doublet liant et 3 non liants","2 doublets liants et aucun non liant"],0,"Les doublets non liants expliquent la forme coudée de la molécule."],
+["chimie","C2","La molécule de CO₂ est apolaire car :",["elle est linéaire et les polarités des liaisons se compensent","ses liaisons ne sont pas polarisées","le carbone n'a pas d'électrons","elle contient de l'hydrogène"],0,"Les liaisons C=O sont polarisées, mais la géométrie symétrique annule leurs effets."],
+["chimie","C5","[H₃O⁺] = 10⁻³ mol/L. Le pH vaut :",["3","−3","11","0,001"],0,"pH = −log[H₃O⁺] = 3."],
+["chimie","C5","On dilue 10 fois une solution d'acide fort. Son pH :",["augmente de 1","diminue de 1","ne change pas","est multiplié par 10"],0,"[H₃O⁺] est divisée par 10, donc le pH gagne une unité."],
+["chimie","C5","Selon Brønsted, un acide est une espèce capable de :",["céder un proton H⁺","capter un proton H⁺","céder un électron","capter un électron"],0,"Une base capte un proton ; l'échange d'électrons relève de l'oxydoréduction."],
+["chimie","C5","Pour un couple AH/A⁻, lorsque pH = pKa :",["[AH] = [A⁻]","seul AH est présent","seul A⁻ est présent","la solution est neutre"],0,"pH = pKa + log([A⁻]/[AH]) et log(1) = 0."],
+["chimie","C5","À 25 °C, une solution de pH 9 est :",["basique","acide","neutre","impossible"],0,"pH < 7 : acide ; pH = 7 : neutre ; pH > 7 : basique."],
+["chimie","C6","Dans la demi-équation Cu²⁺ + 2e⁻ → Cu, l'ion Cu²⁺ :",["est réduit (il gagne des électrons)","est oxydé (il perd des électrons)","joue le rôle de réducteur","est un acide"],0,"Réduction = gain d'électrons ; Cu²⁺ est l'oxydant du couple Cu²⁺/Cu."],
+["chimie","C6","Un oxydant est une espèce capable de :",["capter des électrons","céder des électrons","céder des protons","capter des neutrons"],0,"Moyen mnémotechnique : l'oxydant capte, le réducteur donne."],
+["chimie","C4","2 H₂ + O₂ → 2 H₂O. On mélange 4 mol de H₂ et 1 mol de O₂. Quel est le réactif limitant et combien d'eau se forme-t-il ?",["O₂ ; 2 mol d'eau","H₂ ; 4 mol d'eau","O₂ ; 4 mol d'eau","Aucun ; 3 mol d'eau"],0,"1 mol de O₂ ne réagit qu'avec 2 mol de H₂ et donne 2 mol d'eau. Il reste 2 mol de H₂ en excès."],
+["chimie","C7","Un catalyseur :",["accélère la réaction sans être consommé","augmente la quantité de produit formé","est un réactif limitant","ralentit toujours la réaction"],0,"Il ne modifie pas l'état final, seulement la vitesse pour l'atteindre."],
+["chimie","C7","Parmi ces facteurs, lequel accélère généralement une réaction ?",["Une hausse de la température","Une baisse de la concentration des réactifs","Une dilution","Un refroidissement"],0,"Température, concentration et catalyseur sont les facteurs cinétiques classiques."],
+["chimie","C7","Le temps de demi-réaction est la durée nécessaire pour que :",["l'avancement atteigne la moitié de sa valeur finale","la réaction soit terminée","la moitié du solvant s'évapore","la vitesse double"],0,"Il permet de comparer la rapidité des réactions."],
+["chimie","C8","Un échantillon radioactif a une demi-vie de 10 jours. Quelle fraction reste après 30 jours ?",["1/8","1/3","1/6","1/4"],0,"30 jours = 3 demi-vies : (1/2)³ = 1/8."],
+["chimie","C8","Lors d'une désintégration β⁻ :",["un neutron se transforme en proton, Z augmente de 1","Z diminue de 2 et A de 4","un proton se transforme en neutron","A diminue de 1"],0,"Un électron est émis ; A ne change pas. Le cas « Z − 2, A − 4 » correspond à la radioactivité α."],
+["chimie","C8","La particule α est :",["un noyau d'hélium 4","un électron","un photon","un neutron"],0,"²₄He : 2 protons et 2 neutrons."],
+["chimie","C8","La datation au carbone 14 repose sur une demi-vie d'environ :",["5 700 ans","57 ans","570 000 ans","5,7 milliards d'années"],0,"Environ 5 730 ans ; elle est utilisable jusqu'à environ 50 000 ans."],
+["chimie","C9","Le groupe caractéristique –OH porté par un carbone saturé correspond à la famille des :",["alcools","acides carboxyliques","cétones","amines"],0,"–COOH : acide carboxylique ; C=O dans la chaîne : cétone ; –NH₂ : amine."],
+["chimie","C9","Quel est le nom de CH₃–CO–CH₃ ?",["Propanone","Propanal","Propan-1-ol","Acide propanoïque"],0,"C=O sur le carbone central : cétone à 3 carbones (acétone)."],
+["chimie","C9","Quelle famille correspond au groupe –COO– reliant deux chaînes carbonées ?",["Ester","Éther","Aldéhyde","Amide"],0,"Un ester se forme à partir d'un acide carboxylique et d'un alcool."],
+["chimie","C9","Un atome de carbone est asymétrique lorsqu'il :",["est lié à 4 groupes tous différents","porte une double liaison","est lié à 4 atomes d'hydrogène","fait partie d'un cycle"],0,"Une molécule qui possède un seul carbone asymétrique est chirale."],
+["chimie","C9","Deux énantiomères sont :",["images l'une de l'autre dans un miroir et non superposables","des isotopes","des molécules de formules brutes différentes","identiques en tout point"],0,"Ils ont des propriétés physiques identiques, sauf leur action sur la lumière polarisée et sur les molécules chirales."],
+["chimie","C10","Selon la loi de Beer-Lambert, l'absorbance A d'une solution diluée est :",["proportionnelle à sa concentration","inversement proportionnelle à sa concentration","indépendante de la concentration","proportionnelle au carré de la concentration"],0,"A = ε·ℓ·c. C'est le principe du dosage par étalonnage."],
+["chimie","C10","Une solution absorbe surtout dans le rouge. Elle paraît :",["bleu-vert (cyan)","rouge","jaune","incolore"],0,"On voit la couleur complémentaire de celle qui est absorbée."],
+["chimie","C10","En spectroscopie infrarouge, une bande intense vers 1 700 cm⁻¹ signale :",["une liaison C=O","une liaison O–H","une liaison C–H","une liaison N–H"],0,"O–H : bande large vers 3 200–3 400 cm⁻¹ ; C=O : bande fine et intense vers 1 700 cm⁻¹."],
+["chimie","C10","En chromatographie sur couche mince, le rapport frontal Rf est :",["la distance parcourue par l'espèce divisée par celle du front de l'éluant","la distance du front de l'éluant divisée par celle de l'espèce","toujours supérieur à 1","le nombre de taches"],0,"0 ≤ Rf ≤ 1. Deux espèces identiques ont le même Rf dans les mêmes conditions."],
+["chimie","C10","On titre 20,0 mL d'acide chlorhydrique par de la soude à 0,10 mol/L. L'équivalence est obtenue pour 10,0 mL. Concentration de l'acide :",["0,050 mol/L","0,20 mol/L","0,10 mol/L","0,025 mol/L"],0,"À l'équivalence, Ca·Va = Cb·Vb, donc Ca = 0,10 × 10,0 / 20,0."],
+["chimie","C10","À l'équivalence d'un titrage :",["les réactifs ont été introduits dans les proportions stœchiométriques","le pH vaut toujours 7","tout le solvant a réagi","la burette est vide"],0,"Le réactif titrant change de statut : de limitant, il devient en excès."],
+["chimie","C10","Le luminol permet de détecter des traces de sang latentes grâce à :",["une chimiluminescence catalysée par le fer de l'hémoglobine","une fluorescence sous UV due au plasma","une réaction avec l'ADN","une coloration rouge persistante"],0,"Le luminol est un test d'orientation (présomptif) : d'autres substances peuvent aussi réagir."],
+
+// ===== TESTS PSYCHOTECHNIQUES =====
+["psycho","PSY1","Complétez : 2 – 4 – 8 – 16 – ?",["32","24","18","20"],0,"Chaque terme est multiplié par 2."],
+["psycho","PSY1","Complétez : 3 – 6 – 11 – 18 – 27 – ?",["38","36","35","40"],0,"Écarts : +3, +5, +7, +9, +11."],
+["psycho","PSY1","Complétez : 1 – 1 – 2 – 3 – 5 – 8 – ?",["13","11","12","16"],0,"Chaque terme est la somme des deux précédents."],
+["psycho","PSY1","Complétez : 81 – 27 – 9 – 3 – ?",["1","0","2","−3"],0,"Chaque terme est divisé par 3."],
+["psycho","PSY1","Complétez : 2 – 3 – 5 – 7 – 11 – ?",["13","12","15","17"],0,"C'est la suite des nombres premiers."],
+["psycho","PSY1","Complétez : 5 – 10 – 8 – 16 – 14 – ?",["28","12","18","30"],0,"On alterne × 2 et − 2."],
+["psycho","PSY1","Complétez : 1 – 4 – 9 – 16 – 25 – ?",["36","30","35","49"],0,"Ce sont les carrés : 1², 2², 3²…"],
+["psycho","PSY1","Complétez : 2 – 6 – 18 – 54 – ?",["162","108","72","148"],0,"Chaque terme est multiplié par 3."],
+["psycho","PSY1","Complétez : 100 – 95 – 85 – 70 – 50 – ?",["25","30","20","35"],0,"On retire 5, 10, 15, 20, puis 25."],
+["psycho","PSY1","Quel nombre est l'intrus : 3 – 9 – 27 – 80 – 243 ?",["80","27","243","3"],0,"Les autres sont des puissances de 3 ; la bonne valeur serait 81."],
+["psycho","PSY1","Combien font 15 % de 240 ?",["36","24","32","40"],0,"10 % = 24 et 5 % = 12, soit 36."],
+["psycho","PSY2","Complétez : A – C – E – G – ?",["I","H","J","K"],0,"On avance de 2 lettres à chaque fois."],
+["psycho","PSY2","Complétez : B – E – H – K – ?",["N","M","L","O"],0,"On avance de 3 lettres à chaque fois."],
+["psycho","PSY2","Complétez : Z – X – V – T – ?",["R","S","Q","U"],0,"On recule de 2 lettres à chaque fois."],
+["psycho","PSY2","Complétez : A1 – C3 – E5 – G7 – ?",["I9","H8","I8","J9"],0,"La lettre avance de 2 et le chiffre correspond à son rang dans l'alphabet."],
+["psycho","PSY2","Complétez : AZ – BY – CX – ?",["DW","DV","EW","DX"],0,"La première lettre avance d'un rang, la seconde recule d'un rang."],
+["psycho","PSY2","Si A = 1, B = 2, … Z = 26, quelle est la somme des lettres du mot PTS ?",["55","54","56","45"],0,"P = 16, T = 20, S = 19."],
+["psycho","PSY3","Dominos (valeurs de 0 à 6, après 6 on revient à 0) : [1|2] [2|4] [3|6] [?|?]",["[4|1]","[4|8]","[4|0]","[5|1]"],0,"Le haut avance de 1, le bas de 2 : 6 + 2 = 8, soit 1 après bouclage (8 − 7)."],
+["psycho","PSY3","Dominos : [6|0] [5|1] [4|2] [?|?]",["[3|3]","[3|4]","[2|3]","[4|3]"],0,"Le haut diminue de 1 et le bas augmente de 1 : la somme reste 6."],
+["psycho","PSY3","Dominos : [2|5] [3|4] [4|3] [5|?]",["2","1","6","0"],0,"La somme des deux moitiés vaut toujours 7."],
+["psycho","PSY3","Dominos : [0|1] [1|3] [2|5] [?|?]",["[3|0]","[3|7]","[3|6]","[4|0]"],0,"Le haut augmente de 1, le bas de 2 : 5 + 2 = 7, soit 0 après bouclage."],
+["psycho","PSY3","Cartes : 2♥ – 4♠ – 6♥ – 8♠ – ?",["10♥","10♠","9♥","8♥"],0,"La valeur augmente de 2 et les couleurs alternent cœur et pique."],
+["psycho","PSY3","Cartes : As♣ – 3♦ – 5♣ – 7♦ – ?",["9♣","9♦","8♣","Valet♣"],0,"Les valeurs impaires se suivent et les couleurs alternent trèfle et carreau."],
+["psycho","PSY4","Tous les A sont des B. Certains B sont des C. Que peut-on affirmer ?",["Rien de certain sur le lien entre A et C","Tous les A sont des C","Aucun A n'est un C","Certains A sont des C"],0,"Les B qui sont des C ne sont pas forcément des A."],
+["psycho","PSY4","Doigt est à main ce que orteil est à :",["pied","jambe","ongle","genou"],0,"Analogie partie / tout."],
+
+// ===== POLICE SCIENTIFIQUE & INSTITUTION =====
+["pts","P2","Le principe selon lequel « tout contact laisse une trace » est attribué à :",["Edmond Locard","Alphonse Bertillon","Alexandre Lacassagne","Francis Galton"],0,"Locard fonde à Lyon, en 1910, l'un des premiers laboratoires de police scientifique."],
+["pts","P1","L'anthropométrie judiciaire (« bertillonnage ») a été mise au point par :",["Alphonse Bertillon","Edmond Locard","Eugène-François Vidocq","Louis Pasteur"],0,"Système de mesures corporelles pour identifier les récidivistes, à Paris, dans les années 1880."],
+["pts","P2","Que signifie le sigle FAED ?",["Fichier automatisé des empreintes digitales","Fichier des auteurs et enquêtes en cours","Fichier administratif des étrangers en détention","Fonds d'aide aux enquêtes de délinquance"],0,"Il recense les traces et empreintes digitales et palmaires."],
+["pts","P2","Que signifie le sigle FNAEG ?",["Fichier national automatisé des empreintes génétiques","Fichier national des armes et explosifs gérés","Fichier national d'analyse des enquêtes graves","Fédération nationale des agents en génétique"],0,"Créé par la loi du 17 juin 1998, il est consacré aux profils ADN."],
+["pts","P2","Les points caractéristiques d'une empreinte digitale (terminaisons, bifurcations…) s'appellent :",["des minuties","des lividités","des stries","des dermatoglyphes croisés"],0,"En France, l'usage retient 12 minuties concordantes pour établir une identification formelle."],
+["pts","P2","Les trois grandes familles de dessins digitaux sont :",["arcs, boucles, verticilles","lignes, points, cercles","crêtes, sillons, pores","delta, noyau, centre"],0,"Le delta et le noyau sont des repères qui servent à classer ces dessins."],
+["pts","P2","Pour révéler des traces papillaires sur du papier (support poreux), on utilise classiquement :",["la ninhydrine","le luminol","la fumigation à l'iode sur verre uniquement","l'eau oxygénée"],0,"La ninhydrine réagit avec les acides aminés de la sueur et donne une coloration violette (pourpre de Ruhemann)."],
+["pts","P2","Sur une surface non poreuse (verre, plastique), une technique courante de révélation est :",["la fumigation au cyanoacrylate","la ninhydrine","le séchage au four","le lavage à l'éthanol"],0,"Les vapeurs de cyanoacrylate se polymérisent sur les résidus de la trace et la rendent visible."],
+["pts","P2","Pourquoi le technicien porte-t-il combinaison, masque, gants et surchaussures ?",["Pour éviter de contaminer les traces et pour se protéger","Pour être identifiable par les témoins","Par obligation vestimentaire réglementaire uniquement","Pour faciliter la photographie"],0,"La contamination, notamment par l'ADN, peut ruiner une preuve."],
+["pts","P2","Lors de la photographie d'une trace, on place à côté :",["un témoin métrique (réglet)","une pièce de monnaie","la main du technicien","rien, pour ne pas la polluer"],0,"Le témoin métrique permet de connaître l'échelle et d'exploiter la photo sans déformation."],
+["pts","P2","Placer un objet saisi sous scellé sert à :",["garantir son intégrité et sa traçabilité","le rendre au propriétaire","le détruire","le mettre à disposition de la presse"],0,"Chaîne de traçabilité : description, conditionnement, étiquetage, signature."],
+["pts","P2","Le « gel des lieux » consiste à :",["interdire l'accès et préserver la scène en l'état","refroidir la scène pour conserver les traces","nettoyer la scène avant les constatations","déplacer les objets pour les protéger"],0,"Le premier intervenant délimite un périmètre de sécurité et note les modifications inévitables."],
+["pts","P2","Les lividités cadavériques sont dues :",["à l'accumulation du sang dans les parties déclives sous l'effet de la gravité","à la rigidité des muscles","à la déshydratation de la peau","à l'action des insectes"],0,"Leur position et leur fixité aident à savoir si le corps a été déplacé."],
+["pts","P2","L'entomologie médico-légale permet surtout :",["d'estimer le délai écoulé depuis la mort","d'identifier l'auteur","de dater un document","d'analyser des résidus de tir"],0,"Elle étudie les insectes nécrophages, en particulier les diptères, et leurs stades de développement."],
+["pts","P2","Les rayures du canon d'une arme laissent sur la balle :",["des stries permettant de rapprocher le projectile d'une arme","des traces d'ADN","des résidus de poudre uniquement","aucune marque exploitable"],0,"On compare au microscope les stries de la balle à celles d'un tir de comparaison."],
+["pts","P2","Les résidus de tir recherchés sur les mains contiennent typiquement :",["plomb, baryum et antimoine","fer et cuivre uniquement","calcium et phosphore","sodium et chlore"],0,"Ces particules proviennent de l'amorce. On les analyse au microscope électronique à balayage."],
+["pts","P1","Dans quelle catégorie de la fonction publique se trouvent les techniciens de police technique et scientifique ?",["Catégorie B","Catégorie A","Catégorie C","Hors catégorie"],0,"Les ingénieurs PTS sont en catégorie A et les agents spécialisés (ASPTS) en catégorie C."],
+["pts","P1","De quel ministère relève la Police nationale ?",["Ministère de l'Intérieur","Ministère de la Justice","Ministère des Armées","Ministère de la Santé"],0,"Elle est rattachée à la Direction générale de la police nationale (DGPN)."],
+["pts","P5","La devise de la Police nationale est :",["Pro Patria Vigilant","Honneur et Patrie","Liberté, Égalité, Fraternité","Servir et protéger"],0,"« Ils veillent pour la patrie »."],
+["pts","P5","Le code de déontologie commun à la police et à la gendarmerie nationales est entré en vigueur en :",["2014","1986","2001","2020"],0,"Le décret de décembre 2013 l'a intégré au code de la sécurité intérieure, avec une entrée en vigueur au 1er janvier 2014."],
+["pts","P1","Où se trouve le siège du Service national de police scientifique (SNPS) ?",["Écully, près de Lyon","Paris, quai des Orfèvres","Marseille","Lille"],0,"Le SNPS a été créé en 2017 ; il regroupe notamment les laboratoires de police scientifique."],
+["pts","P2","En criminalistique, une trace devient un indice lorsque :",["elle est mise en relation avec les faits de l'enquête","elle est photographiée","elle est découverte par un enquêteur","elle est placée sous scellé"],0,"La preuve est ensuite appréciée par le juge."],
+
+// ===== DROIT PÉNAL & PROCÉDURE PÉNALE =====
+["droit","P3","Les infractions pénales sont classées en trois catégories :",["contraventions, délits, crimes","fautes, délits, crimes","contraventions, infractions, crimes","amendes, délits, peines"],0,"Classification tripartite (article 111-1 du code pénal), selon la gravité."],
+["droit","P3","Quelle juridiction juge les délits ?",["Le tribunal correctionnel","La cour d'assises","Le tribunal de police","Le conseil de prud'hommes"],0,"Contraventions : tribunal de police ; crimes : cour d'assises ou cour criminelle départementale."],
+["droit","P3","Le principe « nul crime, nulle peine sans loi » est le principe :",["de légalité des délits et des peines","de présomption d'innocence","du contradictoire","de l'opportunité des poursuites"],0,"Il figure à l'article 111-3 du code pénal et à l'article 8 de la DDHC."],
+["droit","P3","Les trois éléments constitutifs d'une infraction sont :",["légal, matériel, moral","légal, social, moral","matériel, financier, moral","moral, pénal, civil"],0,"Un texte, un acte (ou une abstention) et une intention ou une faute."],
+["droit","P3","La tentative de crime :",["est toujours punissable","n'est jamais punissable","n'est punissable que si la loi le prévoit","est punie comme une contravention"],0,"La tentative de délit n'est punissable que si un texte le prévoit ; celle de contravention ne l'est jamais."],
+["droit","P3","La tentative suppose :",["un commencement d'exécution interrompu par des circonstances indépendantes de la volonté de l'auteur","un simple projet","un désistement volontaire","une préparation de l'infraction"],0,"Article 121-5 du code pénal. Le désistement volontaire exclut la tentative."],
+["droit","P3","Le complice d'une infraction est puni :",["comme auteur","de la moitié de la peine","seulement d'une amende","jamais"],0,"Article 121-7 du code pénal : aide ou assistance, provocation, instructions."],
+["droit","P3","La légitime défense est une cause :",["d'irresponsabilité pénale","d'aggravation de la peine","de nullité de procédure","de prescription"],0,"Article 122-5 du code pénal : riposte nécessaire, simultanée et proportionnée."],
+["droit","P3","Délai de prescription de l'action publique pour un délit (droit commun) :",["6 ans","3 ans","10 ans","20 ans"],0,"Depuis la loi de 2017 : 1 an pour les contraventions, 6 ans pour les délits, 20 ans pour les crimes."],
+["droit","P3","Le meurtre commis avec préméditation ou guet-apens s'appelle :",["un assassinat","un homicide involontaire","un meurtre simple","des violences volontaires"],0,"L'assassinat est puni de la réclusion criminelle à perpétuité ; le meurtre, de 30 ans."],
+["droit","P3","Le vol est défini comme :",["la soustraction frauduleuse de la chose d'autrui","la remise volontaire d'un bien","le fait de garder un objet trouvé","la destruction d'un bien"],0,"Article 311-1 du code pénal."],
+["droit","P3","Qui dirige la police judiciaire dans le ressort de chaque tribunal judiciaire ?",["Le procureur de la République","Le préfet","Le maire","Le juge des enfants"],0,"Article 12 du code de procédure pénale : la police judiciaire est exercée sous la direction du procureur."],
+["droit","P3","Durée initiale maximale d'une garde à vue de droit commun :",["24 heures","48 heures","12 heures","96 heures"],0,"Elle peut être prolongée de 24 heures sur autorisation du procureur. Jusqu'à 96 heures en criminalité organisée."],
+["droit","P3","Qui peut décider d'un placement en garde à vue ?",["Un officier de police judiciaire","Un agent de police judiciaire","Un technicien PTS","Le maire"],0,"L'OPJ décide, d'office ou sur instruction du procureur, qu'il informe dès le début."],
+["droit","P3","Une garde à vue n'est possible que si la personne est soupçonnée :",["d'un crime ou d'un délit puni d'une peine d'emprisonnement","d'une contravention","de n'importe quelle infraction","d'une faute civile"],0,"Article 62-2 du code de procédure pénale."],
+["droit","P3","Lequel de ces droits n'appartient PAS au gardé à vue ?",["Choisir l'enquêteur chargé de l'audition","Être assisté par un avocat","Être examiné par un médecin","Faire prévenir un proche"],0,"Il a aussi le droit de se taire et le droit à un interprète."],
+["droit","P3","Durée de l'enquête de flagrance :",["8 jours, prolongeable de 8 jours dans certains cas","48 heures","1 mois","Illimitée"],0,"Prolongation possible sur décision du procureur pour un crime ou un délit puni d'au moins 5 ans."],
+["droit","P3","L'ouverture d'une information judiciaire est obligatoire :",["en matière criminelle","pour toutes les contraventions","pour les délits routiers","jamais"],0,"Elle est confiée à un juge d'instruction ; elle est facultative pour les délits."],
+["droit","P3","En enquête de flagrance, un technicien PTS peut procéder à des constatations ou examens techniques sur :",["réquisition (article 60 du CPP)","simple demande d'un témoin","sa propre initiative sans cadre","ordre du préfet"],0,"Article 77-1 en enquête préliminaire ; expertise ordonnée par une juridiction (article 156) en information judiciaire."],
+["droit","P3","Les objets saisis lors d'une perquisition sont :",["inventoriés et placés sous scellés","restitués immédiatement","détruits","confiés au plaignant"],0,"Article 56 du code de procédure pénale."],
+["droit","P3","Le refus de se soumettre à un prélèvement biologique destiné au FNAEG constitue :",["un délit","une contravention","une simple faute disciplinaire","un droit sans conséquence"],0,"Article 706-56 du code de procédure pénale."],
+["droit","P3","La présomption d'innocence est garantie notamment par :",["l'article préliminaire du CPP et l'article 9 de la DDHC","le code civil uniquement","le code de la route","un simple usage"],0,"Toute personne est présumée innocente tant que sa culpabilité n'a pas été établie."],
+["droit","P3","Depuis le code de la justice pénale des mineurs (2021), un mineur de moins de 13 ans :",["est présumé ne pas être capable de discernement","est toujours pénalement responsable","peut être condamné à une peine de prison","relève de la cour d'assises"],0,"Cette présomption peut être renversée."],
+["maths","M7","Combien de millilitres y a-t-il dans 2,5 L ?",["2 500 mL","250 mL","25 mL","25 000 mL"],0,"1 L = 1 000 mL."],
+["maths","M7","Combien vaut 3 × 10⁴ × 2 × 10⁻⁶ ?",["6 × 10⁻²","6 × 10⁻¹⁰","5 × 10⁻²","6 × 10²⁴"],0,"On multiplie 3 × 2 = 6 et on ajoute les exposants : 4 + (−6) = −2."],
+["maths","M7","1 µg (microgramme) correspond à :",["10⁻⁶ g","10⁻³ g","10⁻⁹ g","10⁶ g"],0,"milli = 10⁻³, micro = 10⁻⁶, nano = 10⁻⁹."],
+["maths","M7","Une solution à 2 g/L : quelle masse de soluté contiennent 250 mL ?",["0,5 g","8 g","5 g","0,05 g"],0,"m = Cm × V = 2 × 0,250."],
+["maths","M7","On dilue 5 mL d'une solution dans une fiole de 50 mL. Le facteur de dilution est :",["10","5","50","0,1"],0,"F = V(fille)/V(mère) = 50/5."],
+["maths","M7","Convertir 1,5 h en minutes :",["90 min","150 min","105 min","75 min"],0,"0,5 h = 30 min."],
+["maths","M2","Sur quel intervalle f(x) = x² − 4x + 1 est-elle croissante ?",["[2 ; +∞[","]−∞ ; 2]","[−2 ; +∞[","ℝ"],0,"f'(x) = 2x − 4 ≥ 0 lorsque x ≥ 2."],
+["maths","M8","L'équation de la tangente à la courbe de f au point d'abscisse a est :",["y = f'(a)(x − a) + f(a)","y = f(a)(x − a) + f'(a)","y = f'(a)x","y = f(a) + x"],0,"Formule de cours."],
+["maths","M1","Suite arithmétique u₀ = 5, raison r = 3. Combien vaut u₁₀ ?",["35","30","33","38"],0,"uₙ = u₀ + n·r = 5 + 30."],
+["maths","M6","Quand la taille n d'un échantillon est multipliée par 4, l'amplitude de l'intervalle de confiance est :",["divisée par 2","divisée par 4","multipliée par 2","inchangée"],0,"L'amplitude vaut 2/√n et √4 = 2."],
+["chimie","C4","Combustion du méthane : CH₄ + 2 O₂ → CO₂ + 2 H₂O. Pour 3 mol de CH₄ brûlées entièrement, on obtient :",["3 mol de CO₂ et 6 mol d'eau","6 mol de CO₂ et 3 mol d'eau","3 mol de CO₂ et 3 mol d'eau","1 mol de CO₂ et 2 mol d'eau"],0,"On applique les coefficients stœchiométriques 1:2:1:2."],
+["chimie","C4","Le réactif limitant est :",["celui qui est entièrement consommé en premier","celui qui est en plus grande quantité","toujours le dioxygène","le catalyseur"],0,"Il fixe l'avancement maximal de la réaction."],
+["chimie","C6","Dans la réaction Zn + Cu²⁺ → Zn²⁺ + Cu, le zinc :",["est oxydé, c'est le réducteur","est réduit, c'est l'oxydant","ne change pas","est un catalyseur"],0,"Zn perd 2 électrons pour devenir Zn²⁺."],
+["svt","B6","Les UV favorisent les cancers de la peau car ils :",["provoquent des mutations de l'ADN","détruisent les globules rouges","bloquent la méiose","activent les anticorps"],0,"Ce sont des agents mutagènes."],
+["svt","B1","Avant la mitose, lors de la phase S de l'interphase :",["l'ADN est répliqué","la cellule se divise","les chromosomes disparaissent","la cellule devient haploïde"],0,"Chaque chromosome est alors formé de 2 chromatides."],
+["pts","P4","La norme ISO/CEI 17025 concerne :",["la compétence des laboratoires d'étalonnage et d'essais","la sécurité routière","la gestion des ressources humaines","la protection des données"],0,"Elle sert de base à l'accréditation des laboratoires (par le COFRAC en France)."],
+["pts","P4","En France, l'organisme qui accrédite les laboratoires est :",["le COFRAC","l'AFNOR","la CNIL","l'INSEE"],0,"Comité français d'accréditation. L'AFNOR, elle, publie des normes."],
+["pts","P4","Un « blanc » de réactifs analysé avec les échantillons sert à :",["vérifier l'absence de contamination","augmenter le volume de l'échantillon","accélérer l'analyse","remplacer l'échantillon"],0,"C'est un contrôle qualité indispensable, en particulier pour l'ADN."],
+["maths","M1","Suite arithmétique de premier terme u₀ = 2 et de raison 5. Combien vaut la somme u₀ + u₁ + … + u₉ ?",["245","225","250","47"],0,"10 termes : 10 × (u₀ + u₉)/2 = 10 × (2 + 47)/2 = 245."],
+["maths","M1","Une population de bactéries double toutes les heures. Au départ, il y en a 500. Combien y en a-t-il après 5 h ?",["16 000","5 000","2 500","32 000"],0,"Suite géométrique de raison 2 : 500 × 2⁵ = 16 000."],
+["maths","M1","Une suite géométrique de raison q telle que 0 < q < 1 et de premier terme positif est :",["décroissante et tend vers 0","croissante","constante","décroissante et tend vers −∞"],0,"qⁿ tend vers 0 lorsque 0 < q < 1."],
+["maths","M1","Un capital de 1 000 € placé à 3 % par an (intérêts composés) vaut après 2 ans :",["1 060,90 €","1 060 €","1 030 €","1 090 €"],0,"1 000 × 1,03² = 1 060,90."],
+["maths","M1","La suite définie par uₙ = 3n − 7 est :",["arithmétique de raison 3","géométrique de raison 3","arithmétique de raison −7","ni arithmétique ni géométrique"],0,"uₙ₊₁ − uₙ = 3 pour tout n."],
+["maths","M1","Une suite est géométrique de raison 1,05. Cela correspond à :",["une hausse de 5 % à chaque étape","une hausse de 105 % à chaque étape","une baisse de 5 % à chaque étape","une hausse de 0,05 unité à chaque étape"],0,"Multiplier par 1,05 revient à augmenter de 5 %."],
+["maths","M2","Quelle est la dérivée de f(x) = 1/x sur ]0 ; +∞[ ?",["−1/x²","1/x²","ln x","−1/x"],0,"Résultat de cours."],
+["maths","M2","Quelle est la dérivée de f(x) = (2x + 1)² ?",["4(2x + 1)","2(2x + 1)","(2x + 1)","8x"],0,"(u²)' = 2u·u' avec u' = 2."],
+["maths","M2","Quelle est la dérivée de f(x) = √x sur ]0 ; +∞[ ?",["1/(2√x)","2√x","1/√x","√x/2"],0,"Résultat de cours."],
+["maths","M2","f(x) = x² − 6x + 5 admet un minimum en :",["x = 3","x = −3","x = 5","x = 1"],0,"f'(x) = 2x − 6 s'annule en x = 3 et change de signe, du négatif au positif."],
+["maths","M2","Les solutions de x² − 5x + 6 = 0 sont :",["2 et 3","−2 et −3","1 et 6","−1 et 6"],0,"Δ = 25 − 24 = 1 ; x = (5 ± 1)/2."],
+["maths","M2","Quelle est la dérivée de f(x) = x·eˣ ?",["(x + 1)eˣ","eˣ","x·eˣ","(x − 1)eˣ"],0,"(uv)' = u'v + uv' = eˣ + x·eˣ."],
+["maths","M2","Le nombre dérivé f'(a) correspond graphiquement :",["au coefficient directeur de la tangente au point d'abscisse a","à l'ordonnée du point d'abscisse a","à l'aire sous la courbe","à l'abscisse du point le plus haut"],0,"La tangente a pour pente f'(a)."],
+["maths","M3","Combien vaut ln(2) + ln(5) ?",["ln(10)","ln(7)","ln(2,5)","10"],0,"ln(a) + ln(b) = ln(ab)."],
+["maths","M3","Combien vaut ln(8) ?",["3 ln(2)","8 ln(1)","ln(2) + 3","2 ln(3)"],0,"ln(aⁿ) = n·ln(a) et 8 = 2³."],
+["maths","M3","Combien vaut e² × e³ ?",["e⁵","e⁶","2e⁵","e^(2/3)"],0,"eᵃ × eᵇ = e^(a+b)."],
+["maths","M3","Résoudre ln(x) = 2 :",["x = e²","x = 2e","x = ln 2","x = √e"],0,"On applique l'exponentielle aux deux membres."],
+["maths","M3","Le pH vaut −log[H₃O⁺]. Si [H₃O⁺] est multipliée par 100, le pH :",["diminue de 2","augmente de 2","est divisé par 100","diminue de 100"],0,"log(100) = 2. Plus acide, donc pH plus bas."],
+["maths","M4","Une primitive de f(x) = eˣ + 1 est :",["eˣ + x","eˣ","eˣ⁺¹","x·eˣ"],0,"La dérivée de eˣ + x vaut eˣ + 1."],
+["maths","M4","Une primitive de f(x) = 1/x sur ]0 ; +∞[ est :",["ln(x)","−1/x²","eˣ","x²/2"],0,"(ln x)' = 1/x."],
+["maths","M4","La valeur moyenne d'une fonction f sur [a ; b] vaut :",["(1/(b − a)) × l'intégrale de a à b de f","f(a) + f(b)","l'intégrale de a à b de f","(f(a) + f(b))/2 dans tous les cas"],0,"Formule de cours."],
+["maths","M4","Les solutions de y' = −0,1y sont de la forme :",["C·e^(−0,1x)","C·e^(0,1x)","−0,1x + C","C·x^(−0,1)"],0,"y' = ay a pour solutions C·e^(ax). C'est le modèle de la décroissance radioactive ou de l'élimination d'un médicament."],
+["maths","M4","Combien vaut l'intégrale de 1 à e de (1/x) dx ?",["1","e","0","e − 1"],0,"[ln x] de 1 à e = ln(e) − ln(1) = 1."],
+["maths","M5","X suit la loi normale centrée réduite N(0 ; 1). Combien vaut P(X ≤ 0) ?",["0,5","0","1","0,68"],0,"La courbe est symétrique par rapport à 0."],
+["maths","M5","Si X suit N(μ ; σ²), alors Z = (X − μ)/σ suit :",["la loi N(0 ; 1)","la loi uniforme","la loi exponentielle","la loi binomiale"],0,"C'est le centrage et la réduction."],
+["maths","M5","Une épreuve de Bernoulli de paramètre p a pour espérance :",["p","1 − p","p(1 − p)","1"],0,"Sa variance vaut p(1 − p)."],
+["maths","M5","On lance 3 fois une pièce équilibrée. Probabilité d'obtenir exactement 2 piles :",["3/8","1/4","1/2","2/3"],0,"C(3,2) × (1/2)³ = 3/8."],
+["maths","M5","Deux événements A et B sont indépendants si :",["P(A ∩ B) = P(A) × P(B)","P(A ∪ B) = P(A) + P(B)","A et B sont incompatibles","P(A) = P(B)"],0,"Définition de l'indépendance."],
+["maths","M5","Une maladie touche 1 % d'une population. Un test est positif pour 99 % des malades et pour 2 % des non-malades. Probabilité qu'une personne soit positive :",["0,0297","0,99","0,02","0,01"],0,"0,01 × 0,99 + 0,99 × 0,02 = 0,0099 + 0,0198 = 0,0297."],
+["maths","M5","Dans l'exemple précédent (1 % de malades), la probabilité d'être malade sachant que le test est positif vaut environ :",["0,33","0,99","0,5","0,01"],0,"0,0099/0,0297 ≈ 0,33. Avec une maladie rare, beaucoup de positifs sont de faux positifs."],
+["maths","M6","Dans un échantillon de 400 pièces, 40 sont défectueuses. La fréquence observée vaut :",["0,1","0,4","10","0,04"],0,"40/400 = 0,1."],
+["maths","M6","Si la fréquence observée sort de l'intervalle de fluctuation à 95 %, on :",["rejette l'hypothèse sur la proportion, avec un risque d'erreur de 5 %","accepte l'hypothèse de façon certaine","refait toujours l'expérience","conclut que l'échantillon est trop petit"],0,"Décision au seuil de 5 %."],
+["maths","M6","Quelle taille d'échantillon faut-il pour obtenir un intervalle de confiance d'amplitude 0,04 (formule f ± 1/√n) ?",["2 500","400","100","10 000"],0,"2/√n = 0,04 donne √n = 50, soit n = 2 500."],
+["maths","M6","Une proportion inconnue p est estimée à partir d'un échantillon. L'intervalle de confiance à 95 % :",["contient p dans environ 95 % des échantillons","contient toujours p","contient la fréquence observée dans 5 % des cas","ne dépend pas de n"],0,"C'est une méthode qui réussit dans 95 % des cas, pas une certitude."],
+["maths","M7","Combien de µL y a-t-il dans 0,5 mL ?",["500 µL","50 µL","5 000 µL","0,5 µL"],0,"1 mL = 1 000 µL."],
+["maths","M7","Convertir 3,2 g en mg :",["3 200 mg","320 mg","0,0032 mg","32 mg"],0,"1 g = 1 000 mg."],
+["maths","M7","Combien vaut (2 × 10³)² ?",["4 × 10⁶","2 × 10⁶","4 × 10⁵","4 × 10⁹"],0,"2² = 4 et (10³)² = 10⁶."],
+["maths","M7","Une dilution au 1/100 suivie d'une dilution au 1/10 correspond à une dilution globale au :",["1/1 000","1/110","1/90","1/10 000"],0,"Les facteurs de dilution se multiplient."],
+["maths","M7","Une vitesse de 72 km/h correspond à :",["20 m/s","72 m/s","7,2 m/s","259 m/s"],0,"On divise par 3,6."],
+["maths","M7","Écrire 0,000 45 en notation scientifique :",["4,5 × 10⁻⁴","4,5 × 10⁻⁵","45 × 10⁻⁵","4,5 × 10⁴"],0,"On décale la virgule de 4 rangs."],
+["maths","M7","Un produit coûte 80 € après une remise de 20 %. Son prix initial était :",["100 €","96 €","64 €","120 €"],0,"80/0,8 = 100."],
+["chimie","C1","Combien d'électrons possède l'atome de chlore (Z = 17) ?",["17","35","18","7"],0,"Un atome est neutre : autant d'électrons que de protons."],
+["chimie","C1","Combien d'électrons de valence possède l'atome de chlore ?",["7","17","1","8"],0,"Configuration 1s² 2s² 2p⁶ 3s² 3p⁵ : 7 électrons sur la couche externe."],
+["chimie","C1","Les éléments d'une même colonne de la classification périodique ont :",["le même nombre d'électrons de valence","le même nombre de neutrons","la même masse","le même nombre de couches"],0,"C'est pourquoi ils ont des propriétés chimiques voisines."],
+["chimie","C1","Les gaz nobles (hélium, néon, argon…) sont peu réactifs car :",["leur couche externe est saturée","ils n'ont pas d'électrons","ils sont radioactifs","ils sont toujours liquides"],0,"Règles du duet et de l'octet."],
+["chimie","C1","L'ion sodium Na⁺ (Z = 11) possède :",["10 électrons","11 électrons","12 électrons","1 électron"],0,"Il a perdu un électron pour respecter la règle de l'octet."],
+["chimie","C2","L'ion formé par l'atome de chlore est :",["Cl⁻","Cl⁺","Cl²⁻","Cl³⁺"],0,"Il gagne un électron pour compléter son octet."],
+["chimie","C2","La formule de l'ion sulfate est :",["SO₄²⁻","SO₃²⁻","S²⁻","HSO₃⁻"],0,"SO₃²⁻ est l'ion sulfite ; S²⁻ est l'ion sulfure."],
+["chimie","C2","Une liaison covalente correspond à :",["la mise en commun d'un doublet d'électrons","le transfert d'un électron d'un atome à un autre","l'attraction entre deux ions","un échange de protons"],0,"L'attraction entre ions correspond à la liaison ionique."],
+["chimie","C2","Les liaisons hydrogène expliquent notamment :",["la température d'ébullition élevée de l'eau","la radioactivité","la couleur des solutions","la conduction électrique des métaux"],0,"Elles s'établissent entre un H lié à un atome très électronégatif (O, N, F) et un doublet non liant."],
+["chimie","C2","Un solvant polaire comme l'eau dissout bien :",["les composés ioniques et polaires","les graisses","les hydrocarbures","tous les composés sans exception"],0,"Le semblable dissout le semblable."],
+["chimie","C3","Combien de moles contient un échantillon de 9 g d'eau (M = 18 g/mol) ?",["0,5 mol","2 mol","162 mol","0,05 mol"],0,"n = m/M = 9/18."],
+["chimie","C3","Le volume molaire d'un gaz dans les conditions usuelles (20 °C, 1 bar) vaut environ :",["24 L/mol","22,4 mL/mol","1 L/mol","240 L/mol"],0,"Il vaut 22,4 L/mol à 0 °C."],
+["chimie","C3","Une gamme d'étalonnage est :",["une série de solutions de concentrations connues","une série de solutions inconnues","un ensemble de burettes","une liste de pH"],0,"Elle permet de tracer une courbe de référence et d'en déduire une concentration inconnue."],
+["chimie","C3","Le nombre d'Avogadro vaut environ :",["6,02 × 10²³ mol⁻¹","3,00 × 10⁸ mol⁻¹","1,6 × 10⁻¹⁹ mol⁻¹","9,81 mol⁻¹"],0,"C'est le nombre d'entités dans une mole."],
+["chimie","C3","Pour préparer 100 mL d'une solution à 0,10 mol/L de sulfate de cuivre (M = 159,6 g/mol), il faut peser :",["1,60 g","15,96 g","0,16 g","159,6 g"],0,"m = C × V × M = 0,10 × 0,100 × 159,6."],
+["chimie","C4","L'équation N₂ + 3 H₂ → 2 NH₃ indique que :",["1 mol de N₂ réagit avec 3 mol de H₂ pour donner 2 mol de NH₃","1 g de N₂ réagit avec 3 g de H₂","la réaction produit 3 mol de NH₃","les masses ne sont pas conservées"],0,"Les coefficients sont des proportions en quantité de matière."],
+["chimie","C4","Le rendement d'une synthèse est :",["la quantité de produit obtenue divisée par la quantité maximale attendue","la masse des réactifs","la vitesse de la réaction","toujours égal à 100 %"],0,"Il s'exprime souvent en pourcentage."],
+["chimie","C4","Lors d'une réaction chimique, on conserve :",["les éléments chimiques et la charge électrique","les molécules","le nombre de moles total","le volume"],0,"Lavoisier : rien ne se perd, rien ne se crée, tout se transforme."],
+["chimie","C4","Une réaction qui libère de la chaleur est dite :",["exothermique","endothermique","athermique","catalytique"],0,"Une réaction endothermique absorbe de la chaleur."],
+["chimie","C5","Le pH d'une solution d'acide chlorhydrique à 0,01 mol/L (acide fort) vaut :",["2","1","0,01","12"],0,"Acide fort : [H₃O⁺] = C = 10⁻², donc pH = 2."],
+["chimie","C5","Le produit ionique de l'eau à 25 °C vaut :",["Ke = 10⁻¹⁴","Ke = 10⁻⁷","Ke = 1","Ke = 14"],0,"[H₃O⁺] × [HO⁻] = 10⁻¹⁴."],
+["chimie","C5","Une solution tampon :",["varie peu de pH lors d'un ajout modéré d'acide ou de base, ou d'une dilution","a toujours un pH de 7","est une solution d'acide fort","n'existe pas dans le sang"],0,"Le sang est tamponné autour de pH 7,4."],
+["chimie","C5","L'acide éthanoïque CH₃COOH est un acide faible. Cela signifie que :",["sa réaction avec l'eau est limitée","il ne réagit pas avec l'eau","il est dangereux","son pH vaut toujours 7"],0,"Un acide fort réagit totalement avec l'eau."],
+["chimie","C6","Dans la réaction Fe → Fe²⁺ + 2e⁻, le fer subit :",["une oxydation","une réduction","une neutralisation","une précipitation"],0,"Oxydation = perte d'électrons."],
+["chimie","C6","La rouille résulte de :",["l'oxydation du fer par le dioxygène en présence d'eau","la réduction du fer","l'évaporation du fer","une réaction acide-base"],0,"Le fer est le réducteur, le dioxygène l'oxydant."],
+["chimie","C6","Le couple oxydant/réducteur de l'eau oxygénée réduite en eau s'écrit :",["H₂O₂/H₂O","H₂O/H₂O₂","O₂/H₂","H₃O⁺/H₂O"],0,"On écrit toujours l'oxydant en premier."],
+["chimie","C6","Une pile électrochimique convertit :",["de l'énergie chimique en énergie électrique","de l'énergie électrique en énergie chimique","de la chaleur en lumière","de l'énergie nucléaire en chaleur"],0,"L'électrolyse fait l'inverse."],
+["chimie","C7","Une trempe (refroidissement brutal dans l'eau glacée) sert à :",["bloquer une réaction pour l'analyser","accélérer une réaction","catalyser une réaction","augmenter le rendement"],0,"La basse température ralentit fortement la réaction."],
+["chimie","C7","Les enzymes sont :",["des catalyseurs biologiques","des réactifs consommés","des produits de réaction","des solvants"],0,"Ce sont des protéines très spécifiques de leur substrat."],
+["chimie","C7","On conserve un échantillon biologique au congélateur principalement pour :",["ralentir les réactions de dégradation","augmenter sa concentration","le stériliser","le rendre acide"],0,"La température est un facteur cinétique."],
+["chimie","C8","L'activité d'une source radioactive se mesure en :",["becquerels (Bq)","grays (Gy)","joules","watts"],0,"1 Bq = 1 désintégration par seconde. Le gray mesure la dose absorbée."],
+["chimie","C8","Après 4 demi-vies, la fraction de noyaux radioactifs restants vaut :",["1/16","1/4","1/8","1/32"],0,"(1/2)⁴ = 1/16."],
+["chimie","C8","Lors d'une désintégration β⁺ :",["un proton se transforme en neutron, Z diminue de 1","Z augmente de 1","A diminue de 4","un neutron est émis"],0,"Un positon est émis."],
+["chimie","C9","Le méthane a pour formule :",["CH₄","C₂H₆","CH₃OH","C₂H₄"],0,"C'est l'alcane le plus simple."],
+["chimie","C9","La formule générale des alcanes est :",["CₙH₂ₙ₊₂","CₙH₂ₙ","CₙH₂ₙ₋₂","CₙHₙ"],0,"Chaîne carbonée saturée."],
+["chimie","C9","Le groupe –CHO caractérise :",["un aldéhyde","une cétone","un alcool","un ester"],0,"Le C=O se trouve en bout de chaîne."],
+["chimie","C9","Le nom de CH₃–CH₂–COOH est :",["l'acide propanoïque","l'acide éthanoïque","le propanal","le propan-1-ol"],0,"3 carbones et le groupe carboxyle."],
+["chimie","C9","Une estérification se fait entre :",["un acide carboxylique et un alcool","deux alcools","un aldéhyde et une cétone","un alcane et de l'eau"],0,"Elle produit un ester et de l'eau."],
+["chimie","C10","En chromatographie sur couche mince, la phase mobile est :",["l'éluant","la plaque de silice","la cuve","le révélateur UV"],0,"La phase fixe est la silice de la plaque."],
+["chimie","C10","Une absorbance mesurée hors du domaine de la gamme d'étalonnage impose :",["de diluer l'échantillon et de recommencer la mesure","d'extrapoler la droite","d'ignorer la mesure","de changer de longueur d'onde"],0,"La loi de Beer-Lambert n'est vérifiée que sur un domaine limité."],
+["chimie","C10","Pour un dosage spectrophotométrique, on règle la longueur d'onde :",["au maximum d'absorption de l'espèce dosée","au minimum d'absorption","au hasard","dans l'infrarouge"],0,"C'est là que la sensibilité est la meilleure."],
+["chimie","C10","Le blanc du spectrophotomètre se fait avec :",["le solvant seul (ou la solution sans l'espèce dosée)","la solution la plus concentrée","de l'air","l'échantillon inconnu"],0,"On soustrait ainsi l'absorbance du solvant et de la cuve."],
+["chimie","C10","La chromatographie en phase gazeuse couplée à la spectrométrie de masse (CPG-SM) sert notamment en police scientifique à :",["identifier des stupéfiants ou des toxiques","dater un document","lire une empreinte digitale","mesurer le pH du sang"],0,"La CPG sépare les composés ; la SM les identifie par leur spectre de masse."],
+["svt","B1","Un gamète humain contient :",["23 chromosomes","46 chromosomes","22 chromosomes","92 chromosomes"],0,"Les gamètes sont haploïdes (n = 23)."],
+["svt","B1","Lors de l'anaphase de la mitose :",["les chromatides sœurs se séparent et migrent vers les pôles","l'ADN est répliqué","la membrane nucléaire se reforme","les chromosomes homologues s'apparient"],0,"Ordre des phases : prophase, métaphase, anaphase, télophase."],
+["svt","B1","L'organite siège de la respiration cellulaire est :",["la mitochondrie","le ribosome","le noyau","l'appareil de Golgi"],0,"Il produit l'ATP. Le ribosome sert à la synthèse des protéines."],
+["svt","B1","Une cellule procaryote (bactérie) se distingue d'une cellule eucaryote par :",["l'absence de noyau délimité par une membrane","l'absence d'ADN","l'absence de membrane plasmique","une taille toujours plus grande"],0,"Son ADN se trouve dans le cytoplasme."],
+["svt","B2","L'ADN est formé de nucléotides composés :",["d'un sucre (désoxyribose), d'un phosphate et d'une base azotée","d'acides aminés","d'un ribose et d'un lipide","de glucose uniquement"],0,"Dans l'ARN, le sucre est le ribose."],
+["svt","B2","La réplication de l'ADN est dite semi-conservative car :",["chaque nouvelle molécule contient un brin ancien et un brin nouveau","la moitié de l'ADN est détruite","elle ne copie que la moitié des gènes","elle se fait à moitié dans le noyau"],0,"Expérience de Meselson et Stahl."],
+["svt","B2","L'électrophorèse sépare les fragments d'ADN selon :",["leur taille","leur couleur","leur origine","leur nombre de gènes"],0,"L'ADN, chargé négativement, migre vers l'anode ; les petits fragments vont plus loin."],
+["svt","B2","Les introns sont :",["des séquences non codantes éliminées lors de la maturation de l'ARN","des codons stop","des protéines","des chromosomes surnuméraires"],0,"L'épissage ne conserve que les exons."],
+["svt","B2","Un allèle est :",["une version d'un gène","un chromosome entier","une protéine","un type de cellule"],0,"Un individu diploïde porte deux allèles pour chaque gène autosomique."],
+["svt","B3","Un individu porteur de deux allèles identiques d'un gène est :",["homozygote","hétérozygote","haploïde","hémizygote"],0,"Hétérozygote : deux allèles différents."],
+["svt","B3","Une maladie autosomique dominante : un parent atteint hétérozygote et un parent sain. Risque pour chaque enfant :",["1/2","1/4","3/4","0"],0,"Aa × aa donne 50 % de Aa."],
+["svt","B3","Un homme hémophile et une femme non porteuse. Leurs fils seront :",["tous sains","tous hémophiles","hémophiles une fois sur deux","porteurs sains"],0,"Les fils reçoivent le X de leur mère. Toutes les filles seront conductrices."],
+["svt","B3","Un parent de groupe A (génotype AO) et un parent de groupe B (BO) peuvent avoir un enfant de groupe :",["A, B, AB ou O","uniquement AB","uniquement A ou B","uniquement O"],0,"Toutes les combinaisons sont possibles : AB, AO, BO, OO."],
+["svt","B3","La trisomie 21 est due à :",["la présence de trois chromosomes 21","une mutation ponctuelle","une infection virale","l'absence de chromosome 21"],0,"Elle résulte le plus souvent d'une mauvaise séparation des chromosomes lors de la méiose."],
+["svt","B4","La spermatogenèse a lieu dans :",["les tubes séminifères des testicules","la prostate","les vésicules séminales","l'épididyme uniquement"],0,"Les spermatozoïdes mûrissent ensuite dans l'épididyme."],
+["svt","B4","L'ovulation est déclenchée par :",["un pic de LH","une chute de progestérone","la FSH seule","l'ocytocine"],0,"Le pic de LH survient au milieu du cycle."],
+["svt","B4","Le test de grossesse détecte l'hormone :",["hCG","LH","insuline","testostérone"],0,"Elle est produite par l'embryon puis par le placenta."],
+["svt","B4","La pilule contraceptive classique agit principalement en :",["bloquant l'ovulation par rétrocontrôle hormonal","tuant les spermatozoïdes","détruisant l'utérus","stimulant la production de LH"],0,"Les hormones de synthèse freinent l'axe hypothalamo-hypophysaire."],
+["svt","B5","Les quatre signes de la réaction inflammatoire sont :",["rougeur, chaleur, gonflement, douleur","fièvre, toux, fatigue, frissons","pâleur, froid, raideur, démangeaison","saignement, cicatrice, croûte, rougeur"],0,"Elle accompagne l'immunité innée."],
+["svt","B5","Un antigène est :",["une molécule reconnue comme étrangère par le système immunitaire","une cellule immunitaire","un anticorps","un antibiotique"],0,"Les anticorps se fixent spécifiquement sur l'antigène."],
+["svt","B5","Le complexe immun est formé de :",["un anticorps lié à son antigène","deux lymphocytes","un virus et une bactérie","un globule rouge et une plaquette"],0,"Il est ensuite éliminé par phagocytose."],
+["svt","B5","La sélection clonale correspond à :",["la multiplication des seuls lymphocytes spécifiques de l'antigène rencontré","la sélection naturelle des bactéries","le clonage d'un organisme","la destruction de tous les lymphocytes"],0,"Elle est suivie de leur différenciation en cellules effectrices et mémoire."],
+["svt","B5","Les cellules présentatrices de l'antigène (cellules dendritiques) :",["activent les lymphocytes T","produisent des anticorps","transportent l'oxygène","détruisent les globules rouges"],0,"Elles font le lien entre immunité innée et immunité adaptative."],
+["svt","B6","Un gène suppresseur de tumeur (comme p53) :",["freine la division cellulaire ou déclenche la mort de la cellule endommagée","accélère toujours la division","code un anticorps","est un virus"],0,"Sa perte de fonction favorise la cancérisation."],
+["svt","B6","Une tumeur maligne se distingue d'une tumeur bénigne par :",["sa capacité à envahir les tissus et à former des métastases","sa petite taille","son absence de cellules","sa couleur"],0,"Les métastases sont des tumeurs secondaires."],
+["svt","B6","Le papillomavirus (HPV) peut provoquer :",["certains cancers, notamment du col de l'utérus","la grippe","le diabète","l'hémophilie"],0,"Un vaccin existe contre ce virus."],
+["svt","B7","Un virus :",["ne se multiplie qu'à l'intérieur d'une cellule hôte","se divise seul par mitose","possède toujours de l'ADN et de l'ARN","est une bactérie de petite taille"],0,"C'est un parasite intracellulaire obligatoire."],
+["svt","B7","La coloration de Gram permet de :",["classer les bactéries selon la structure de leur paroi","colorer l'ADN","détecter les virus","compter les globules rouges"],0,"Gram + : violet ; Gram − : rose."],
+["svt","B7","Un antibiogramme sert à :",["tester la sensibilité d'une bactérie à plusieurs antibiotiques","compter les anticorps","identifier un virus","doser le glucose"],0,"On mesure les zones d'inhibition autour des disques d'antibiotique."],
+["svt","B7","Les bactéries peuvent échanger des gènes de résistance grâce :",["aux plasmides (transfert horizontal)","à la méiose","à la fécondation","aux anticorps"],0,"Ce transfert accélère la diffusion des résistances."],
+["svt","B7","Un vaccin à ARN messager apporte :",["les instructions pour fabriquer un antigène viral","le virus vivant","des anticorps tout faits","un antibiotique"],0,"Les cellules produisent l'antigène, qui déclenche la réponse immunitaire."],
+["psycho","PSY1","Complétez : 4 – 7 – 13 – 25 – ?",["49","37","50","45"],0,"Chaque terme vaut le double du précédent, moins 1."],
+["psycho","PSY1","Complétez : 1 – 8 – 27 – 64 – ?",["125","100","81","216"],0,"Ce sont les cubes : 1³, 2³, 3³, 4³, 5³."],
+["psycho","PSY1","Complétez : 2 – 5 – 4 – 7 – 6 – ?",["9","8","5","10"],0,"On alterne + 3 et − 1."],
+["psycho","PSY1","Complétez : 240 – 120 – 40 – 10 – ?",["2","5","1","0"],0,"On divise par 2, 3, 4, puis 5."],
+["psycho","PSY1","Complétez : 3 – 4 – 7 – 11 – 18 – ?",["29","25","36","22"],0,"Chaque terme est la somme des deux précédents."],
+["psycho","PSY2","Complétez : C – F – I – L – ?",["O","N","P","M"],0,"On avance de 3 lettres à chaque fois."],
+["psycho","PSY2","Complétez : A – B – D – G – K – ?",["P","O","L","Q"],0,"Les écarts augmentent : +1, +2, +3, +4, +5."],
+["psycho","PSY2","Complétez : 2B – 4D – 6F – ?",["8H","8G","7H","10H"],0,"Le nombre correspond au rang de la lettre dans l'alphabet."],
+["psycho","PSY3","Dominos : [3|1] [4|2] [5|3] [?|?]",["[6|4]","[6|5]","[5|4]","[0|4]"],0,"Les deux moitiés augmentent de 1."],
+["psycho","PSY3","Dominos : [5|5] [4|3] [3|1] [?|?]",["[2|6]","[2|0]","[2|2]","[1|6]"],0,"Le haut diminue de 1, le bas de 2 : 1 − 2 = −1, soit 6 après bouclage (0 à 6)."],
+["psycho","PSY4","Si aucun chat n'aboie et que Félix est un chat, alors :",["Félix n'aboie pas","Félix aboie","Félix est un chien","On ne peut rien dire"],0,"Déduction directe."],
+["psycho","PSY4","Pinceau est à peintre ce que bistouri est à :",["chirurgien","boucher","menuisier","infirmier"],0,"L'outil et le métier qui l'utilise."],
+["pts","P1","Les agents spécialisés de police technique et scientifique (ASPTS) appartiennent à la catégorie :",["C","B","A","A+"],0,"Les techniciens sont en catégorie B, les ingénieurs en catégorie A."],
+["pts","P1","Le corps des techniciens PTS comprend les grades suivants :",["technicien, technicien principal, technicien en chef","agent, brigadier, major","stagiaire, titulaire, expert","assistant, adjoint, directeur"],0,"On entre au premier ou au deuxième grade selon le concours passé."],
+["pts","P1","Les services locaux de police technique (SLPT) interviennent principalement sur :",["la délinquance de masse (cambriolages, vols de véhicules…)","les seuls homicides","la sécurité routière uniquement","le contrôle des frontières"],0,"Les services régionaux d'identité judiciaire traitent les affaires plus graves."],
+["pts","P1","L'Institut de recherche criminelle de la gendarmerie nationale (IRCGN) est situé à :",["Pontoise (Cergy)","Lyon","Toulouse","Marseille"],0,"C'est l'équivalent, pour la gendarmerie, des laboratoires de la police."],
+["pts","P2","Une trace « latente » est une trace :",["invisible à l'œil nu, qui doit être révélée","moulée dans une matière molle","visible car colorée par du sang","déjà photographiée"],0,"Les traces visibles sont dites patentes ; les traces en creux, moulées."],
+["pts","P2","Pour prélever une trace de sang sec en vue d'une analyse ADN, on utilise :",["un écouvillon légèrement humidifié à l'eau stérile","un chiffon sec","du ruban adhésif ordinaire","de l'alcool à 90°"],0,"L'écouvillon est ensuite séché et conditionné dans un emballage en papier ou en carton."],
+["pts","P2","Les prélèvements biologiques humides doivent être conservés :",["séchés, dans un emballage respirant (papier, carton)","dans un sac plastique hermétique","au soleil","dans de l'eau"],0,"L'humidité dans le plastique favorise les moisissures et la dégradation de l'ADN."],
+["pts","P2","La morphologie des traces de sang (forme des gouttes, projections) permet notamment :",["de reconstituer la position et les mouvements lors des faits","d'identifier l'ADN","de dater un document","de connaître le groupe sanguin"],0,"Une goutte allongée indique un angle d'impact faible ; l'axe pointe dans le sens du déplacement."],
+["pts","P2","Le relevé d'une trace de semelle sur un sol poussiéreux peut se faire par :",["un film électrostatique","de la ninhydrine","du luminol","un écouvillon"],0,"On photographie toujours la trace avant de la prélever."],
+["pts","P2","Une empreinte de chaussure dans la boue se relève en priorité par :",["photographie puis moulage","écouvillonnage","fumigation au cyanoacrylate","découpe du sol uniquement"],0,"Le moulage (plâtre dentaire, par exemple) conserve le relief en 3D."],
+["pts","P2","L'odontologie médico-légale sert surtout à :",["identifier une victime grâce à ses dents","déterminer un groupe sanguin","analyser des fibres","dater une encre"],0,"On compare avec le dossier dentaire ante mortem."],
+["pts","P2","Le principe de base de l'identification par l'ADN repose sur :",["la comparaison d'un profil de trace avec un profil de référence","la lecture du génome entier","le groupe sanguin","la couleur des cheveux"],0,"La comparaison se fait avec un suspect ou avec le FNAEG."],
+["pts","P4","Le port d'une blouse, de gants et de lunettes au laboratoire relève :",["des équipements de protection individuelle (EPI)","du code de la route","des scellés judiciaires","de la déontologie uniquement"],0,"Ils protègent l'opérateur des risques chimiques et biologiques."],
+["pts","P4","Un pictogramme de danger représentant une tête de mort signale un produit :",["à toxicité aiguë","inflammable","corrosif","comburant"],0,"Système SGH/CLP : losange rouge sur fond blanc."],
+["pts","P4","La traçabilité d'une analyse au laboratoire consiste à :",["pouvoir retrouver qui a fait quoi, quand, avec quel matériel et quels réactifs","réaliser l'analyse le plus vite possible","détruire les échantillons après analyse","ne garder que le résultat final"],0,"C'est une exigence centrale de la norme ISO 17025."],
+["pts","P5","La police technique et scientifique est soumise au secret professionnel car :",["ses agents ont accès à des informations d'enquête","c'est une simple tradition","elle travaille la nuit","elle dépend du ministère de la Santé"],0,"Le secret de l'enquête et de l'instruction s'applique (article 11 du CPP)."],
+["pts","P5","Parmi ces devoirs, lequel figure dans le code de déontologie de la police nationale ?",["L'impartialité","Le droit de grève","Le choix des missions","L'exercice d'une activité commerciale"],0,"Il impose aussi la probité, le discernement et le respect de la dignité des personnes."],
+["pts","P5","L'Inspection générale de la police nationale (IGPN) est chargée :",["du contrôle des services et des enquêtes sur les manquements des policiers","de la formation initiale","des concours","de la police scientifique"],0,"On l'appelle aussi la « police des polices »."],
+["droit","P3","Qui a la qualité d'officier de police judiciaire de plein droit ?",["Les maires et leurs adjoints","Les techniciens PTS","Les agents de surveillance de la voie publique","Les avocats"],0,"Article 16 du CPP. Les policiers et gendarmes doivent être habilités."],
+["droit","P3","L'enquête de flagrance suppose notamment :",["un crime ou un délit qui se commet ou vient de se commettre","une contravention ancienne","une plainte vieille de plusieurs mois","l'accord du suspect"],0,"Article 53 du CPP."],
+["droit","P3","En enquête préliminaire, une perquisition chez une personne nécessite en principe :",["son assentiment exprès et écrit","aucune formalité","un simple appel au procureur","la présence de la presse"],0,"Sauf autorisation du juge des libertés et de la détention dans certains cas (article 76 du CPP)."],
+["droit","P3","Les perquisitions au domicile ne peuvent en principe commencer :",["avant 6 heures ni après 21 heures","avant 8 heures ni après 18 heures","que le week-end","qu'en présence d'un avocat"],0,"Article 59 du CPP, avec des exceptions (terrorisme, stupéfiants, criminalité organisée)."],
+["droit","P3","Le juge des libertés et de la détention (JLD) intervient notamment pour :",["autoriser certaines mesures portant atteinte aux libertés (détention provisoire, prolongation de garde à vue au-delà de 48 h…)","juger les crimes","diriger la police judiciaire","délivrer les permis de conduire"],0,"C'est un magistrat du siège."],
+["droit","P3","La récidive légale entraîne :",["un doublement possible du maximum de la peine encourue","l'annulation de la condamnation","une amnistie","la prescription de l'action"],0,"Articles 132-8 et suivants du code pénal."],
+["droit","P3","Le recel consiste à :",["détenir ou transmettre une chose en sachant qu'elle provient d'un crime ou d'un délit","voler une chose","détruire une preuve","dénoncer un vol"],0,"Article 321-1 du code pénal."],
+["droit","P3","Les violences volontaires sont classées selon :",["la durée de l'incapacité totale de travail (ITT)","le lieu des faits uniquement","l'âge de l'auteur seulement","la nationalité de la victime"],0,"Plus de 8 jours d'ITT : délit ; 8 jours ou moins : contravention, sauf circonstances aggravantes."],
+["droit","P3","Le principe de non-rétroactivité de la loi pénale plus sévère signifie que :",["une loi pénale plus sévère ne s'applique pas aux faits commis avant son entrée en vigueur","toute loi s'applique au passé","les lois anciennes priment toujours","le juge choisit la loi qu'il préfère"],0,"La loi pénale plus douce, elle, s'applique immédiatement (rétroactivité in mitius)."],
+["droit","P3","Qui décide de l'opportunité des poursuites ?",["Le procureur de la République","La victime","L'officier de police judiciaire","Le préfet"],0,"Article 40-1 du CPP : poursuivre, alternative aux poursuites ou classement sans suite."],
+["sbio","SB7","La valeur normale de la glycémie à jeun chez l'adulte est d'environ :",["0,70 à 1,10 g/L","2 à 3 g/L","0,1 à 0,2 g/L","10 g/L"],0,"Au-delà de 1,26 g/L à jeun (à deux reprises), on parle de diabète."],
+["sbio","SB7","L'hémoglobine est contenue dans :",["les hématies (globules rouges)","les leucocytes","les plaquettes","le plasma uniquement"],0,"Elle transporte le dioxygène grâce au fer de l'hème."],
+["sbio","SB7","Le sérum se distingue du plasma par :",["l'absence des facteurs de coagulation (fibrinogène)","la présence de globules rouges","une couleur rouge","l'absence d'eau"],0,"Le sérum s'obtient après coagulation ; le plasma, sur tube avec anticoagulant."],
+["sbio","SB3","L'anticoagulant EDTA agit en :",["chélatant le calcium","bloquant la thrombine directement","détruisant les plaquettes","acidifiant le sang"],0,"C'est le tube de référence pour la numération formule sanguine et souvent pour l'ADN."],
+["sbio","SB3","Une technique ELISA repose sur :",["une réaction antigène-anticorps révélée par une enzyme","une PCR","une électrophorèse de l'ADN","une culture bactérienne"],0,"Le substrat de l'enzyme donne un produit coloré, mesurable par absorbance."],
+["sbio","SB1","La PCR en temps réel (qPCR) permet en plus de la PCR classique :",["de quantifier l'ADN au fur et à mesure de l'amplification","de séquencer le génome entier","de cultiver des cellules","de colorer les chromosomes"],0,"En génétique judiciaire, elle sert à quantifier l'ADN humain avant le typage STR."],
+["sbio","SB3","L'électrophorèse capillaire est utilisée en génétique judiciaire pour :",["séparer et détecter les fragments STR marqués par fluorescence","extraire l'ADN","quantifier les protéines","compter les cellules"],0,"Le résultat est un électrophorégramme qui montre les allèles de chaque marqueur."],
+["sbio","SB2","Le marqueur amélogénine dans un profil ADN permet de déterminer :",["le sexe génétique","l'âge","le groupe sanguin","la couleur des yeux"],0,"Taille différente des fragments sur les chromosomes X et Y."],
+["sbio","SB2","Un mélange d'ADN se repère sur un profil par :",["plus de deux allèles sur plusieurs marqueurs","un seul allèle par marqueur","l'absence d'amélogénine","un électrophorégramme vide"],0,"Une personne a au maximum deux allèles par marqueur autosomique."],
+["sbio","SB2","Les marqueurs Y-STR sont utiles pour :",["suivre la lignée paternelle et isoler la composante masculine d'un mélange","identifier la mère","déterminer l'âge","dater une trace"],0,"Tous les hommes d'une même lignée paternelle partagent en général le même haplotype Y."],
+["sbio","SB3","Pour éviter les contaminations en biologie moléculaire, on sépare :",["les zones pré-PCR et post-PCR","les gants et la blouse","les échantillons masculins et féminins","les pipettes et les tubes"],0,"Le circuit va dans un seul sens, de la zone propre vers la zone d'amplification."],
+["sbio","SB1","Un témoin négatif d'extraction ou de PCR sert à :",["détecter une contamination des réactifs ou de la manipulation","augmenter le rendement","remplacer l'échantillon","calibrer la balance"],0,"Il ne doit donner aucun signal."],
+["sbio","SB3","L'extraction de l'ADN par la méthode au Chelex ou sur billes magnétiques a pour but :",["libérer et purifier l'ADN des cellules","amplifier l'ADN","colorer l'ADN","séquencer l'ADN"],0,"Elle élimine les inhibiteurs de PCR (hème, colorants…)."],
+["sbio","SB3","Pour mettre en évidence du sperme sur une trace, on recherche par exemple :",["la PSA (antigène prostatique spécifique) ou les spermatozoïdes au microscope","l'hémoglobine","l'amylase","la bilirubine"],0,"L'amylase oriente vers la salive."],
+["sbio","SB3","Un test d'orientation positif pour le sang (type Kastle-Meyer ou bandelette) indique :",["une présence probable de sang, à confirmer","une certitude absolue de sang humain","le groupe sanguin","l'identité de la personne"],0,"Les tests d'orientation peuvent donner des faux positifs ; d'autres tests confirment l'origine humaine."],
+["sbio","SB2","Le cheveu arraché est plus intéressant pour l'ADN nucléaire que le cheveu tombé car :",["il porte encore son bulbe, riche en cellules","il est plus long","il est plus coloré","il contient plus de kératine"],0,"Sans bulbe, on se tourne vers l'ADN mitochondrial."],
+["sbio","SB3","La micropipette réglable doit être utilisée :",["avec un cône neuf à chaque prélèvement","sans cône","avec le même cône pour tous les échantillons","en aspirant à la bouche"],0,"On évite ainsi la contamination croisée."],
+["sbio","SB3","Un microscope optique permet d'observer :",["des cellules et des bactéries","des molécules d'ADN isolées","des atomes","des virus en détail"],0,"Pour les virus, il faut un microscope électronique."],
+["sbio","SB3","La centrifugation sépare les constituants selon :",["leur densité (et leur taille)","leur couleur","leur charge électrique","leur odeur"],0,"Les éléments les plus denses forment le culot."],
+["sbio","SB8","Une autoclave sert à :",["stériliser par la vapeur sous pression","congeler les échantillons","centrifuger","amplifier l'ADN"],0,"Cycle classique : 121 °C pendant 20 minutes."],
+["sbio","SB8","Un poste de sécurité microbiologique (PSM) protège :",["l'opérateur, l'échantillon et l'environnement, selon sa classe","seulement l'échantillon","seulement la paillasse","contre l'incendie"],0,"Le PSM de type II protège les trois."],
+["sbio","SB7","La toxicologie médico-légale recherche notamment :",["des médicaments, des stupéfiants et de l'alcool dans les prélèvements biologiques","des empreintes digitales","des fibres textiles","des résidus de tir"],0,"Prélèvements de sang, d'urine, de cheveux…"],
+["sbio","SB7","Le cheveu permet de remonter dans le temps une consommation de drogue car :",["les substances s'y incorporent au fil de la pousse (environ 1 cm par mois)","il contient de l'ADN mitochondrial","il ne pousse pas","il est imperméable"],0,"L'analyse segmentaire donne une chronologie."],
+["sbio","SB7","La diatomée retrouvée dans les organes profonds d'un corps peut orienter vers :",["une noyade du vivant de la personne","une intoxication au monoxyde de carbone","une mort par balle","un empoisonnement à l'arsenic"],0,"Les diatomées sont des algues microscopiques passées dans la circulation sanguine."],
+["sbio","SB2","Le rapport de vraisemblance utilisé pour interpréter un profil ADN compare :",["la probabilité des observations selon deux hypothèses (la trace vient du suspect ou d'un inconnu)","deux laboratoires","deux suspects entre eux","le coût de deux analyses"],0,"Il exprime la force de l'indice sans se prononcer sur la culpabilité."],
+["chimie","C3","La densité d'un gaz est mesurée par rapport :",["à l'air","à l'eau","au dioxygène","au dioxyde de carbone"],0,"Pour un liquide ou un solide, la référence est l'eau.","D'après TPTS 2023"],
+["chimie","C3","La densité d'un liquide est mesurée par rapport :",["à l'eau","à l'air","au dioxygène","à l'huile"],0,"d = masse volumique du liquide / masse volumique de l'eau.","D'après TPTS 2023"],
+["chimie","C3","Lors de la dilution d'une solution, la quantité de matière de soluté :",["reste constante","diminue","augmente","double"],0,"On ajoute seulement du solvant : n = C₁V₁ = C₂V₂.","D'après TPTS 2023"],
+["chimie","C10","Pour servir de support à un titrage, une réaction doit être :",["rapide et totale","lente et totale","rapide et partielle","lente et partielle"],[0],"Elle doit aussi être unique (sans réaction parasite).","D'après TPTS 2023"],
+["chimie","C5","Ke est la constante d'équilibre de la réaction :",["2 H₂O ⇄ H₃O⁺ + HO⁻","HA + H₂O ⇄ A⁻ + H₃O⁺","2 H₂O → H₃O⁺ + HO⁻ (totale)","H₂O → H₂ + ½ O₂"],0,"C'est l'autoprotolyse de l'eau, une réaction très limitée.","D'après TPTS 2023"],
+["chimie","C5","À concentration égale, la base la plus forte est celle dont :",["le pH est le plus grand","le pH est le plus petit","le pKa est le plus petit","la couleur est la plus foncée"],[0],"Une base forte a aussi un pKa (de son couple) plus grand.","D'après TPTS 2023"],
+["chimie","C9","Une molécule d'alcool possède un groupe :",["hydroxyle","carbonyle","carboxyle","amine"],0,"–OH. Carbonyle : C=O ; carboxyle : –COOH.","D'après TPTS 2023"],
+["chimie","C9","La famille des amides a pour formule générale :",["R–CO–NH₂","R–NH₂","R–COOH","R–CO–O–R'"],0,"R–NH₂ est une amine ; R–CO–O–R' un ester.","D'après TPTS 2023"],
+["chimie","C5","On mesure [HNO₂] = 1,9 × 10⁻⁴ mol/L et [H₃O⁺] = [NO₂⁻] = 3,1 × 10⁻⁴ mol/L. La constante d'acidité Ka vaut environ :",["5,1 × 10⁻⁴","1,6","3,1 × 10⁻⁴","1,9 × 10⁻⁸"],0,"Ka = [NO₂⁻][H₃O⁺]/[HNO₂] = (3,1 × 10⁻⁴)²/1,9 × 10⁻⁴ ≈ 5,1 × 10⁻⁴, soit pKa ≈ 3,3.","D'après TPTS 2023"],
+["chimie","C9","Le PVC contient 73,2 % de chlore, 24,8 % de carbone et 2 % d'hydrogène en masse. Masse molaire moyenne 121 000 g/mol, degré de polymérisation 1 250. Le monomère est :",["le chlorure de vinyle C₂H₃Cl","l'éthylène C₂H₄","le dichloroéthane C₂H₄Cl₂","le chlorométhane CH₃Cl"],0,"M(monomère) = 121 000/1 250 ≈ 97 g/mol… arrondi aux données, on retrouve 2 C, 3 H et 1 Cl par motif : CH₂=CHCl (≈ 62,4 g/mol par motif ; l'énoncé raisonne sur les pourcentages).","D'après TPTS 2023"],
+["chimie","C1","Dans la classification périodique, les gaz nobles (gaz rares) se trouvent dans la colonne :",["18","1","2","17"],0,"Colonne 1 : alcalins ; colonne 17 : halogènes.","D'après TPTS 2024"],
+["chimie","C3","La masse molaire moléculaire est :",["la masse d'une mole de molécules","la masse d'une mole d'atomes","la masse d'une molécule","la masse de 1 g de molécules"],0,"On l'obtient en additionnant les masses molaires atomiques.","D'après TPTS 2024"],
+["chimie","C3","Masse molaire du glucose C₆H₁₂O₆ (C = 12 ; H = 1 ; O = 16 g/mol) :",["180 g/mol","96 g/mol","132 g/mol","24 g/mol"],0,"6 × 12 + 12 × 1 + 6 × 16 = 180.","D'après TPTS 2024"],
+["chimie","C9","Quel acide aminé ne possède pas de carbone asymétrique ?",["La glycine","L'alanine","La proline","La phénylalanine"],0,"Sa chaîne latérale est un simple H : le carbone α porte deux H.","D'après TPTS 2024"],
+["chimie","C9","Quels acides aminés possèdent un cycle aromatique ?",["La phénylalanine","La tyrosine","La glutamine","L'alanine"],[0,1],"Le tryptophane et l'histidine (cycle imidazole) sont aussi aromatiques.","D'après TPTS 2024"],
+["chimie","C9","Quel groupement est commun à la glutamine et à l'asparagine (dans leur chaîne latérale) ?",["Un groupement amide","Un groupement cétone","Un groupement ester","Un groupement aldéhyde"],0,"Leur chaîne latérale porte –CO–NH₂.","D'après TPTS 2024"],
+["chimie","C8","Parmi ces propositions, lesquelles sont des types de rayonnement ou de désintégration radioactifs ?",["β⁺","γ","α⁻","δ"],[0,1],"On rencontre α, β⁻, β⁺ et l'émission γ. « α⁻ » et « δ » n'existent pas.","D'après TPTS 2024"],
+["chimie","C8","La loi de décroissance radioactive s'écrit :",["N(t) = N₀ × e^(−λt)","N(t) = N₀ × e^(λt)","N(t) = e^(−λt)/N₀","N(t) = N₀ − λt"],0,"λ est la constante radioactive ; t½ = ln 2/λ.","D'après TPTS 2024"],
+["chimie","C10","Pour une extraction liquide-liquide, on utilise :",["une ampoule à décanter","une burette","une fiole jaugée","un erlenmeyer"],0,"On sépare deux phases non miscibles.","D'après TPTS 2024"],
+["chimie","C2","Le schéma de Lewis d'une molécule représente :",["les doublets liants et non liants","seulement les doublets liants","les liaisons hydrogène","les doublets liants et les liaisons hydrogène"],0,"Les liaisons hydrogène sont intermoléculaires et n'y figurent pas.","D'après TPTS 2024"],
+["chimie","C5","Le pH d'une solution d'acide fort de concentration c vaut :",["pH = −log(c)","pH = log(c)","pH = 1 − log(c)","pH = −log(1/c)"],0,"Pour un acide fort, [H₃O⁺] = c.","D'après TPTS 2024"],
+["chimie","C5","[H₃O⁺] = 7,0 × 10⁻³ mol/L. Le pH vaut environ :",["2,15","3,05","4,96","11,85"],0,"−log(7 × 10⁻³) = 3 − log 7 ≈ 3 − 0,85 = 2,15.","D'après TPTS 2024"],
+["chimie","C6","Al³⁺ devient Al(s) par :",["une réduction","une oxydation","une hydratation","une précipitation"],0,"Al³⁺ + 3e⁻ → Al : gain d'électrons.","D'après TPTS 2024"],
+["chimie","C6","Pile argent-zinc : E°(Zn²⁺/Zn) = −0,76 V et E°(Ag⁺/Ag) = +0,80 V. La force électromotrice standard vaut :",["1,56 V","0,04 V","−1,56 V","0,80 V"],0,"E = E°(cathode) − E°(anode) = 0,80 − (−0,76). L'argent est la cathode (réduction), le zinc l'anode (oxydation).","D'après TPTS 2024"],
+["chimie","C1","Configuration électronique du silicium (Z = 14) :",["1s² 2s² 2p⁶ 3s² 3p²","1s² 2s² 3s² 2p⁶ 3p²","1s² 2s² 2p⁶ 3s² 3p⁴","1s² 2p⁶ 2s² 3s² 3p²"],0,"On remplit 1s, 2s, 2p, 3s puis 3p.","D'après TPTS 2022"],
+["chimie","C6","Dans la réaction Ce⁴⁺ + Fe²⁺ → Ce³⁺ + Fe³⁺ :",["Ce⁴⁺ est l'oxydant","Fe²⁺ est le réducteur","Ce⁴⁺ est le réducteur","Fe²⁺ est l'oxydant"],[0,1],"Ce⁴⁺ capte un électron, Fe²⁺ en cède un.","D'après TPTS 2022"],
+["chimie","C1","Deux isotopes ont :",["le même numéro atomique","le même nombre de protons","le même nombre de masse","le même nombre de neutrons"],[0,1],"Ils diffèrent par leur nombre de neutrons.","D'après TPTS 2022"],
+["chimie","C10","Pour mesurer l'acidité d'une solution, on utilise :",["un pH-mètre","un conductimètre","un spectrophotomètre","un ohmmètre"],0,"","D'après TPTS 2022"],
+["chimie","C5","Solution de soude où [HO⁻] = 2,5 × 10⁻³ mol/L. Le pH vaut environ :",["11,4","12,4","11,6","2,6"],0,"pH = 14 + log[HO⁻] = 14 − 2,6 = 11,4.","D'après TPTS 2022"],
+["chimie","C3","Pour préparer 100 mL d'une solution de maltose à 0,100 mol/L, la quantité de matière à dissoudre est :",["1,00 × 10⁻² mol","1,00 mol","10,0 mol","1,00 × 10⁻³ mol"],0,"n = C × V = 0,100 × 0,100.","D'après TPTS 2022"],
+["chimie","C5","L'ion hydrogénosulfate HSO₄⁻ appartient aux couples :",["H₂SO₄ / HSO₄⁻","HSO₄⁻ / SO₄²⁻","HSO₄⁻ / H₂SO₄","SO₄²⁻ / H₃SO₄⁻"],[0,1],"Il est amphotère : base du premier couple, acide du second.","D'après TPTS 2022"],
+["chimie","C3","Lors de la dissolution du glucose dans l'eau :",["l'eau est le solvant","le glucose est le soluté","la solution obtenue est un corps pur","le glucose est le solvant"],[0,1],"Une solution est un mélange, pas un corps pur.","D'après TPTS 2022"],
+["chimie","C10","Lors du titrage d'un acide concentré, la règle de sécurité pour la dilution est :",["verser l'acide dans l'eau, jamais l'inverse","verser l'eau dans l'acide","diluer sans gants","chauffer l'acide avant"],0,"La dilution est très exothermique : on évite les projections. Blouse, lunettes et gants.","D'après TPTS 2022"],
+["chimie","C10","Pour le titrage de l'acide chlorhydrique par la soude (équivalence à pH 7), l'indicateur coloré le plus adapté est :",["le bleu de bromothymol (virage 6,0 – 7,6)","l'hélianthine (virage 3,1 – 4,4)","la phénolphtaléine (virage 8,2 – 10)","le rouge de crésol (virage 0,2 – 1,8)"],0,"La zone de virage doit contenir le pH à l'équivalence.","D'après TPTS 2022"],
+["chimie","C10","Un liquide inconnu donne avec le nitrate d'argent un précipité blanc qui noircit à la lumière. Il contient :",["des ions chlorure","des ions sulfate","des ions sodium","du glucose"],0,"Ag⁺ + Cl⁻ → AgCl(s). Avec un pH < 1, on pense à l'acide chlorhydrique.","D'après TPTS 2022"],
+["chimie","C10","Une solution diluée 100 fois est titrée : C(diluée) = 0,108 mol/L. La concentration de la solution d'origine est :",["10,8 mol/L","0,108 mol/L","1,08 mol/L","0,00108 mol/L"],0,"On multiplie par le facteur de dilution.","D'après TPTS 2022"],
+["maths","M3","Si x = eʸ, alors :",["y = ln(x)","y = e^(−x)","y = 1/x","y = x/e"],0,"ln est la fonction réciproque de exp (pour x > 0).","D'après TPTS 2024"],
+["maths","M3","A = ln 12 − ln 6 + ln(2³). En fonction de ln 2, A vaut :",["4 ln 2","3 ln 2","2 ln 2","ln 2 + 3"],0,"ln(12/6) = ln 2, puis + 3 ln 2.","D'après TPTS 2024"],
+["maths","M4","Une primitive de f(x) = 3e^(4x+2) est :",["(3/4)e^(4x+2)","12e^(4x+2)","3e^(4x+2)","−3e^(4x+2)"],0,"Une primitive de e^(ax+b) est (1/a)e^(ax+b).","D'après TPTS 2024"],
+["maths","M3","La dérivée de f(x) = ln(6x³ + 4) est :",["18x²/(6x³ + 4)","9x²/(3x³ + 2)","1/(6x³ + 4)","18x³/(6x³ + 4)"],[0,1],"(ln u)' = u'/u avec u' = 18x². Les deux premières écritures sont égales (on simplifie par 2).","D'après TPTS 2024"],
+["maths","M3","Sur ]0 ; +∞[, la fonction g(x) = e^(−ln x) est :",["strictement décroissante","strictement croissante","constante","croissante puis décroissante"],0,"g(x) = 1/x.","D'après TPTS 2024"],
+["maths","M2","La fonction f(x) = 1/(1 + e^(−x)) a pour limites :",["0 en −∞ et 1 en +∞","1 en −∞ et 0 en +∞","0 en −∞ et +∞ en +∞","−∞ en −∞ et 1 en +∞"],0,"C'est la fonction logistique : elle a deux asymptotes horizontales, y = 0 et y = 1.","D'après TPTS 2024"],
+["maths","M2","Pour f(x) = 1/(1 + e^(−x)), la valeur de x telle que f(x) vaut la moitié de sa limite en +∞ est :",["x = 0","x = 1","x = ln 2","x = 0,5"],0,"f(0) = 1/2.","D'après TPTS 2024"],
+["maths","M1","Suite géométrique de raison 4 et de premier terme U₀ = 7. Combien vaut U₃ ?",["448","84","28","1 792"],0,"7 × 4³ = 448.","D'après TPTS 2024"],
+["maths","M1","Suite géométrique U₀ = 7, raison 4. Somme U₀ + … + U₅ :",["9 555","7 168","1 365","4 095"],0,"7 × (4⁶ − 1)/(4 − 1) = 7 × 4 095/3 = 9 555.","D'après TPTS 2024"],
+["maths","M5","À l'aller, 57 % des clients prennent l'avion ; parmi eux, 80 % le reprennent au retour. Probabilité de faire l'aller-retour en avion :",["0,456","0,8","0,57","0,63"],0,"0,57 × 0,8.","D'après TPTS 2024"],
+["maths","M5","Même situation : ceux qui prennent le train à l'aller choisissent l'avion au retour dans 63 % des cas. Probabilité d'utiliser les deux moyens de transport :",["0,385","0,114","0,271","0,5"],0,"0,57 × 0,2 + 0,43 × 0,63 = 0,114 + 0,271.","D'après TPTS 2024"],
+["maths","M5","On interroge 20 clients indépendants ; chacun utilise les deux transports avec p = 0,385. Le nombre X de ces clients suit :",["la loi binomiale B(20 ; 0,385)","la loi normale N(20 ; 0,385)","la loi uniforme sur [0 ; 20]","la loi exponentielle de paramètre 0,385"],0,"20 répétitions indépendantes d'une épreuve de Bernoulli. E(X) = 7,7.","D'après TPTS 2024"],
+["maths","M5","54 % des candidats choisissent les maths ; les autres la chimie. 32 % de ceux qui ont choisi les maths prennent une langue. Que faut-il connaître en plus pour calculer P(chimie et langue) ?",["La proportion de langue parmi ceux qui ont choisi la chimie","Rien, c'est 0,46 × 0,32","Le nombre total de candidats","La proportion de maths parmi les langues"],0,"P(C ∩ L) = P(C) × P_C(L) : il faut la probabilité conditionnelle côté chimie.","D'après TPTS 2023"],
+["maths","M1","Un taux de satisfaction part de 20 % et gagne 5 points par an. Au bout de combien d'années atteint-il 100 % ?",["16 ans","20 ans","5 ans","80 ans"],0,"Suite arithmétique : 20 + 5n = 100 donne n = 16 années d'augmentation.","D'après TPTS 2023"],
+["maths","M5","Une perquisition a lieu à un instant uniforme entre 18 h 30 et 20 h 45. Probabilité qu'elle tombe entre 19 h et 19 h 30 :",["2/9","1/2","1/4","1/3"],0,"30 min sur 135 min = 2/9 ≈ 0,22.","D'après TPTS 2023"],
+["maths","M8","−x² + 14x − 49 est égal à :",["−(x − 7)²","(7 − x)²","(−x − 7)²","(x + 7)²"],0,"(x − 7)² = x² − 14x + 49.","D'après TPTS 2022"],
+["maths","M2","La dérivée de f(x) = (3x + 1)/(−2x + 5) est :",["17/(−2x + 5)²","13/(−2x + 5)²","−13/(−2x + 5)²","3/(−2)"],0,"(u'v − uv')/v² = [3(−2x + 5) + 2(3x + 1)]/v² = 17/v².","D'après TPTS 2022"],
+["maths","M2","g(x) = 2x² + 5x − 4. La tangente au point d'abscisse 2 a pour équation :",["y = 13x − 12","y = 14x − 14","y = 13x − 15","y = 14x + 14"],0,"g'(2) = 13 et g(2) = 14 : y = 13(x − 2) + 14.","D'après TPTS 2022"],
+["maths","M3","Quelle égalité est vraie pour tous réels x et y ?",["e^(x+y) = eˣ × eʸ","e^(x+y) = eˣ + eʸ","e^(xy) = eˣ + eʸ","e^(xy) = eˣ × eʸ"],0,"Propriété fondamentale de l'exponentielle.","D'après TPTS 2022"],
+["maths","M3","ln(x²) est égal à (pour x ≠ 0) :",["2 ln|x|","(ln x)²","x ln 2","2 ln(x²)"],0,"Pour x > 0, c'est 2 ln x.","D'après TPTS 2022"],
+["maths","M1","Suite arithmétique de raison −2 avec u₁ = 5. Combien vaut u₈ ?",["−9","−11","19","40"],0,"u₈ = u₁ + 7 × (−2) = −9.","D'après TPTS 2022"],
+["maths","M1","La suite uₙ = 5 × 2ⁿ est :",["géométrique de premier terme 5 et de raison 2","géométrique de premier terme 2 et de raison 5","arithmétique de raison 2","ni arithmétique ni géométrique"],0,"Forme u₀ × qⁿ.","D'après TPTS 2022"],
+["maths","M5","On lance deux dés. Probabilité d'obtenir au moins un 6 :",["11/36","25/36","1/36","1/6"],0,"Événement contraire de « aucun 6 » (25/36).","D'après TPTS 2022"],
+["maths","M5","Parc de 200 ordinateurs : 30 neufs (5 % défaillants), 90 récents (10 %), 80 anciens (20 %). Probabilité qu'un ordinateur pris au hasard soit défaillant :",["0,1325","0,35","0,2","0,1"],0,"0,15 × 0,05 + 0,45 × 0,10 + 0,40 × 0,20 = 0,0075 + 0,045 + 0,08.","D'après TPTS 2022"],
+["maths","M5","Même parc : probabilité qu'un ordinateur défaillant soit ancien (arrondi au centième) :",["0,60","0,40","0,20","0,08"],0,"0,08/0,1325 ≈ 0,60.","D'après TPTS 2022"],
+["svt","B1","Le caryotype humain normal présente :",["44 autosomes et une paire de chromosomes sexuels","46 autosomes et une paire de chromosomes sexuels","23 paires d'autosomes et une paire sexuelle","44 autosomes et un seul chromosome sexuel"],0,"Soit 46 chromosomes au total.","D'après TPTS 2023"],
+["svt","B5","La phagocytose est réalisée par :",["les macrophages","les hématies","les lymphocytes","les plaquettes"],0,"Ainsi que par les granulocytes neutrophiles et les cellules dendritiques.","D'après TPTS 2023"],
+["svt","B5","Par rapport à la réponse primaire, la réponse immunitaire secondaire est :",["plus rapide et plus intense","plus lente mais plus intense","plus rapide mais moins intense","plus lente et moins intense"],0,"Grâce aux cellules mémoire.","D'après TPTS 2023"],
+["svt","B5","L'histamine est :",["un médiateur chimique de l'inflammation","une bactérie intestinale","une sécrétion du pancréas","un globule blanc"],0,"Libérée par les mastocytes, elle dilate les vaisseaux.","D'après TPTS 2023"],
+["svt","B5","La diapédèse est :",["le passage de leucocytes du sang vers le tissu infecté","l'ingestion des pathogènes","la migration des médiateurs chimiques","la destruction des monocytes par les bactéries"],0,"Elle fait partie de la réaction inflammatoire.","D'après TPTS 2023"],
+["svt","B2","Les ARN :",["sont nécessaires à la synthèse des protéines","se trouvent uniquement dans le cytoplasme","sont issus de la traduction","sont de trois types : polymérase, primaires, matures"],0,"ARNm, ARNt et ARNr interviennent dans la traduction ; les ARN sont produits par transcription.","D'après TPTS 2023"],
+["svt","B2","Un nucléosome est :",["une portion d'ADN enroulée autour d'histones","une région du noyau","une boucle de chromatine","une fibre de 40 nm"],0,"C'est l'unité de base de la chromatine.","D'après TPTS 2023"],
+["svt","B1","Les chromosomes homologues sont :",["deux chromosomes de la même paire, l'un d'origine paternelle et l'autre maternelle","les deux chromatides d'un chromosome répliqué","deux chromosomes identiques venant d'un seul parent","des chromosomes génétiquement identiques"],0,"Ils portent les mêmes gènes, pas forcément les mêmes allèles.","D'après TPTS 2023"],
+["svt","B1","Réplication et divisions : en méiose, il y a :",["une seule réplication pour deux divisions","deux réplications pour deux divisions","une réplication plus courte car les cellules sont haploïdes","aucune réplication"],0,"En mitose : une réplication pour une division.","D'après TPTS 2023"],
+["svt","B1","L'ordre des phases de la mitose est :",["prophase, métaphase, anaphase, télophase","métaphase, prophase, anaphase, télophase","prophase, anaphase, métaphase, télophase","télophase, anaphase, métaphase, prophase"],0,"Moyen mnémotechnique : « PMAT ».","D'après TPTS 2023"],
+["svt","B7","Les deux glycoprotéines de surface des virus de la grippe A et B sont :",["l'hémagglutinine (H) et la neuraminidase (N)","l'insuline et le glucagon","la gp120 et la gp41","les immunoglobulines A et B"],0,"Elles donnent leur nom aux sous-types (H1N1, H3N2…). La gp120 appartient au VIH.","D'après TPTS 2023"],
+["svt","B4","Le brassage intrachromosomique (crossing-over) a lieu :",["en prophase I de méiose","en métaphase I","en anaphase I","en télophase II"],0,"Échange de portions de chromatides entre chromosomes homologues appariés.","D'après TPTS 2024"],
+["svt","B4","Le brassage interchromosomique résulte de :",["la répartition aléatoire des homologues en anaphase I (préparée en métaphase I)","l'échange de chromatides en prophase I","la réplication de l'ADN","la fécondation uniquement"],0,"Selon les sujets, la réponse attendue peut être la métaphase I (disposition au hasard sur la plaque) ou l'anaphase I (séparation).","D'après TPTS 2024"],
+["svt","B3","La formule chromosomique 47,XXY signifie :",["47 chromosomes avec un chromosome X surnuméraire","24 paires de chromosomes","une absence d'appareil génital","une trisomie 21"],0,"Syndrome de Klinefelter.","D'après TPTS 2024"],
+["svt","B2","Quel codon est un codon stop ?",["UAG","AUG","GAU","UAC"],0,"Codons stop : UAA, UAG, UGA.","D'après TPTS 2024"],
+["svt","B2","Une mutation qui transforme un codon d'acide aminé en codon stop est dite :",["non-sens","silencieuse","faux-sens","même-sens"],0,"La protéine est tronquée.","D'après TPTS 2024"],
+["svt","B2","Traduire l'ARNm AUG AAU CAU CAC CCU :",["Met – Asn – His – His – Pro","Met – Lys – His – His – Pro","Met – Asn – His – His – Ser","Met – Asn – Gln – Gln – Pro"],0,"AAU = asparagine ; CAU et CAC = histidine ; CCU = proline.","D'après TPTS 2024"],
+["svt","B3","La mucoviscidose (deux parents sains ont un enfant malade) se transmet sur un mode :",["autosomique récessif","autosomique dominant","dominant lié à l'X","lié à l'Y"],0,"Un malade porte deux allèles mutés du gène CFTR.","D'après TPTS 2024"],
+["sbio","SB6","Quelles bases sont présentes dans l'ADN ?",["6-aminopurine (adénine)","2-oxy-4-aminopyrimidine (cytosine)","2,4-dioxypyrimidine (uracile)","2,6-dioxypurine (xanthine)"],[0,1],"L'uracile est propre à l'ARN ; la xanthine n'est pas une base de l'ADN.","D'après TPPTS biologie 2024"],
+["sbio","SB6","Les bases puriques et pyrimidiques :",["sont des molécules planes","permettent un dosage grâce à leur absorbance à 260 nm","sont très solubles dans l'eau","absorbent au maximum à 300 nm"],[0,1],"Leur maximum d'absorption est vers 260 nm.","D'après TPPTS biologie 2024"],
+["sbio","SB6","Nombre de liaisons hydrogène entre les bases complémentaires :",["3 pour G–C et 2 pour A–T","3 pour A–T et 2 pour G–C","2 pour chaque paire","1 pour chaque paire"],0,"Un ADN riche en GC est plus stable (température de fusion plus élevée).","D'après TPPTS biologie 2024"],
+["sbio","SB1","Quelles bases peuvent être méthylées dans l'ADN ?",["La 5-méthylcytosine","La N6-méthyladénine","La S-adénosylméthionine","L'uridine"],[0,1],"La S-adénosylméthionine est le donneur de méthyle, pas une base.","D'après TPPTS biologie 2024"],
+["sbio","SB6","Concernant la molécule d'ADN :",["ses deux brins sont complémentaires","le pas de la double hélice est de 3,4 nm","ses deux brins sont parallèles","chaque brin est un polymère de ribonucléotides"],[0,1],"Les brins sont antiparallèles et formés de désoxyribonucléotides.","D'après TPPTS biologie 2024"],
+["sbio","SB1","Chez les eucaryotes, les ARN messagers sont synthétisés par :",["l'ARN polymérase II","l'ARN polymérase I","l'ARN polymérase III","l'ADN polymérase"],0,"Pol I : ARNr ; Pol III : ARNt et ARNr 5S.","D'après TPPTS biologie 2024"],
+["sbio","SB6","La taille du génome humain haploïde est d'environ :",["3 milliards de paires de bases","3 millions de paires de bases","30 000 paires de bases","300 milliards de paires de bases"],0,"Environ 3 200 à 3 400 Mpb.","D'après TPPTS biologie 2024"],
+["sbio","SB6","Lors de la réplication, l'ADN simple brin de la fourche est stabilisé par :",["les protéines SSB","l'hélicase","la gyrase","le facteur sigma"],0,"L'hélicase ouvre la double hélice ; la gyrase relâche les supertours.","D'après TPPTS biologie 2024"],
+["sbio","SB6","À propos de la fourche de réplication :",["la ligase soude les fragments d'Okazaki","la synthèse nécessite une amorce d'ARN, éliminée ensuite","les fragments d'Okazaki sont synthétisés de 3' vers 5'","elle ne nécessite aucune amorce"],[0,1],"Les ADN polymérases synthétisent toujours de 5' vers 3'.","D'après TPPTS biologie 2024"],
+["sbio","SB6","Chez les eucaryotes, la réplication :",["part de plusieurs origines","est semi-conservative","est raccourcie par la télomérase","part d'une seule origine"],[0,1],"La télomérase allonge les télomères, elle ne les raccourcit pas.","D'après TPPTS biologie 2024"],
+["sbio","SB1","La réaction de séquençage (méthode de Sanger) :",["est une polymérisation d'ADN","donne des produits séparés par électrophorèse capillaire","est catalysée par une ARN polymérase","nécessite un ADN obligatoirement double brin pendant la réaction"],[0,1],"Elle utilise une ADN polymérase et des didésoxynucléotides terminateurs.","D'après TPPTS biologie 2024"],
+["sbio","SB6","Les éléments transposables :",["sont des fragments d'ADN capables de se déplacer dans le génome","participent à la plasticité du génome","ne font jamais intervenir d'ARN","impliquent toujours une homologie avec le site d'insertion"],[0,1],"Les rétrotransposons passent par un intermédiaire ARN.","D'après TPPTS biologie 2024"],
+["sbio","SB6","La recombinaison homologue :",["fait intervenir une homologie de séquence","peut permettre la réparation de l'ADN","ne participe pas à la réorganisation du génome","ne nécessite aucune coupure de l'ADN"],[0,1],"Elle nécessite une coupure de l'ADN.","D'après TPPTS biologie 2024"],
+["sbio","SB3","Rapport A260/A280 d'un extrait d'ADN pur :",["environ 1,8","environ 1,0","environ 3,5","environ 0,5"],0,"Un rapport plus bas signale une contamination par des protéines ; un A260/A230 bas, des sels ou des solvants.","D'après TPPTS biologie 2024"],
+["sbio","SB3","En spectrophotométrie, on mesure à 280 nm surtout :",["les protéines (acides aminés aromatiques)","l'ADN","les sels","les glucides"],0,"260 nm : acides nucléiques ; 230 nm : sels, phénol, glucides.","D'après TPPTS biologie 2024"],
+["sbio","SB1","Un pré-ARNm est :",["le transcrit primaire, qui contient encore les introns","un ARN de transfert","un ARN déjà traduit","l'ADN complémentaire"],0,"Il subit l'épissage, l'ajout de la coiffe et de la queue poly-A.","D'après TPPTS biologie 2024"],
+["sbio","SB1","La première étape d'une RT-PCR est :",["la transcription inverse de l'ARN en ADNc","la dénaturation de l'ADN génomique","la traduction de l'ARN","le séquençage"],0,"Elle est réalisée par une transcriptase inverse, vers 42 à 50 °C.","D'après TPPTS biologie 2024"],
+["sbio","SB2","Deux vrais jumeaux (monozygotes) ont des profils STR :",["identiques","différents sur la moitié des marqueurs","toujours différents","identiques seulement pour l'amélogénine"],0,"On peut les distinguer par leurs empreintes digitales ou, en recherche, par la méthylation de l'ADN.","D'après TPPTS biologie 2025"],
+["sbio","SB2","Les empreintes digitales de vrais jumeaux sont :",["différentes","identiques","identiques sur une seule main","impossibles à relever"],0,"Les dessins papillaires se forment in utero, sous l'influence de facteurs non génétiques.","D'après TPPTS biologie 2025"],
+["sbio","SB1","Le traitement de l'ADN au bisulfite de sodium transforme :",["les cytosines non méthylées en uraciles","toutes les cytosines en thymines","les adénines en guanines","les 5-méthylcytosines en uraciles"],0,"Les cytosines méthylées sont protégées : c'est le principe de l'étude de la méthylation.","D'après TPPTS biologie 2025"],
+["sbio","SB1","Ce qui distingue le séquençage NGS du séquençage Sanger :",["il séquence en parallèle des millions de fragments","il n'utilise aucune polymérase","il ne lit qu'un fragment à la fois","il est réservé à l'ARN"],0,"Exemples : Illumina (2ᵉ génération) ; PacBio ou Oxford Nanopore (3ᵉ génération, lectures longues).","D'après TPPTS biologie 2025"],
+["sbio","SB1","Dans la séquence …TTTA TTTA TTTA TTTA…, le marqueur est :",["un microsatellite (STR) à motif tétranucléotidique","un minisatellite","un SNP","un exon"],0,"Les STR ont des motifs de 2 à 6 nucléotides ; les minisatellites, de 10 à 100.","D'après TPPTS biologie 2025"],
+["sbio","SB2","Pour l'analyse d'ADN nucléaire, le prélèvement le plus fiable entre sang et cheveux tombés est :",["le sang (leucocytes nucléés)","le cheveu tombé sans bulbe","les deux sont équivalents","aucun des deux"],0,"Les hématies n'ont pas de noyau, mais les globules blancs en ont un.","D'après TPPTS biologie 2025"],
+["sbio","SB5","Une bactérie passe de 10³ à 10⁶ bactéries/mL en 6 h, dont 1 h de latence. Son temps de génération vaut environ :",["30 min","1 h","10 min","2 h"],0,"n = log(10³)/log 2 ≈ 10 générations en 5 h.","D'après TPPTS biologie 2025"],
+["sbio","SB4","Pour préparer 600 mL de glucose à 30 % (m/v), on pèse :",["180 g de glucose","30 g","300 g","18 g"],0,"30 g pour 100 mL, donc 180 g pour 600 mL, puis on complète à 600 mL.","D'après TPPTS biologie 2025"],
+["sbio","SB4","Pour préparer 30 mL de CaCl₂ à 0,5 mol/L (M = 147,02 g/mol), on pèse environ :",["2,21 g","22,1 g","0,22 g","4,41 g"],0,"0,5 × 0,030 × 147,02 ≈ 2,21 g.","D'après TPPTS biologie 2025"],
+["sbio","SB4","Pour préparer 10 mL de Tris-HCl à 25 mM à partir d'une solution mère à 1 M, on prélève :",["250 µL","25 µL","2,5 mL","25 mL"],0,"C₁V₁ = C₂V₂ : V₁ = 25 × 10⁻³ × 10/1 = 0,25 mL.","D'après TPPTS biologie 2025"],
+["sbio","SB4","Pour obtenir du SDS à 0,6 % dans 10 mL à partir de SDS à 10 %, on prélève :",["600 µL","60 µL","6 mL","1 mL"],0,"10 × 0,6/10 = 0,6 mL.","D'après TPPTS biologie 2025"],
+["sbio","SB2","La RFLP (polymorphisme de longueur des fragments de restriction) étudie :",["des variations de séquence qui créent ou suppriment un site de coupure d'une enzyme de restriction","la méthylation","l'expression des gènes","les protéines du sang"],0,"Les fragments sont ensuite séparés par électrophorèse sur gel d'agarose.","D'après TPPTS biologie 2025"],
+["sbio","SB7","La demi-vie d'un médicament est de 12 h. On le considère éliminé après 5 demi-vies, soit :",["60 h","12 h","24 h","120 h"],0,"5 × 12 h. Il reste alors environ 3 % de la quantité initiale.","D'après TPPTS biologie 2025"],
+["sbio","SB7","Un antagoniste sélectif d'un récepteur :",["se fixe sur ce récepteur sans l'activer et bloque l'action du ligand naturel","active le récepteur","détruit l'hormone","augmente la production du ligand"],0,"Exemple : l'olmésartan bloque les récepteurs AT1 de l'angiotensine II.","D'après TPPTS biologie 2025"],
+["sbio","SB7","Le précurseur de l'angiotensine (angiotensinogène) est synthétisé par :",["le foie","le rein","le cœur","le pancréas"],0,"Le rein sécrète la rénine (système rénine-angiotensine-aldostérone).","D'après TPPTS biologie 2025"],
+["sbio","SB7","Le système sympathique, sur la fréquence cardiaque, a un effet :",["accélérateur","ralentisseur","nul","toujours d'arrêt"],0,"Le parasympathique (nerf vague) la ralentit.","D'après TPPTS biologie 2025"],
+["sbio","SB5","On compte des bactéries avec une cellule de Thoma. Pour obtenir une concentration en bactéries/mL, il faut connaître :",["le volume de la chambre de comptage et le facteur de dilution","seulement le grossissement du microscope","la masse des bactéries","le pH de la culture"],0,"Concentration = nombre compté/volume compté × dilution (1 mL = 1 cm³).","D'après TPPTS biologie 2025"],
+["sbio","SB5","Pour un dénombrement sur boîte, on retient en général les boîtes ayant entre :",["30 et 300 colonies","1 et 10 colonies","500 et 1 000 colonies","0 et 5 colonies"],0,"En dessous, le résultat est imprécis ; au-dessus, les colonies se confondent.","D'après TPPTS biologie 2025"],
+["maths","M8","Développer (2x + 3)² :",["4x² + 12x + 9","4x² + 9","2x² + 12x + 9","4x² + 6x + 9"],0,"(a + b)² = a² + 2ab + b²."],
+["maths","M8","Factoriser x² − 25 :",["(x − 5)(x + 5)","(x − 5)²","(x + 5)²","x(x − 25)"],0,"a² − b² = (a − b)(a + b)."],
+["maths","M8","La droite passant par A(1 ; 2) et B(3 ; 8) a pour coefficient directeur :",["3","6","2","1/3"],0,"(8 − 2)/(3 − 1) = 3."],
+["maths","M8","Un vecteur directeur de la droite d'équation y = −2x + 3 est :",["(1 ; −2)","(−2 ; 1)","(2 ; 3)","(1 ; 3)"],0,"Pour y = mx + p, un vecteur directeur est (1 ; m)."],
+["maths","M8","Les droites y = 3x + 1 et y = 3x − 4 sont :",["parallèles","perpendiculaires","sécantes en (0 ; 1)","confondues"],0,"Même coefficient directeur, ordonnées à l'origine différentes."],
+["maths","M8","Résoudre 3x − 7 = 2x + 5 :",["x = 12","x = −2","x = 2","x = 5"],0,"On regroupe les x : 3x − 2x = 5 + 7."],
+["sbio","SB4","Une solution d'ADN à 50 ng/µL : quel volume prélever pour avoir 10 ng ?",["0,2 µL","5 µL","2 µL","0,5 µL"],0,"V = 10/50 µL. En pratique, on dilue d'abord pour pipeter un volume plus précis."],
+["sbio","SB4","Pour un mélange PCR de 25 µL avec un tampon fourni à 10X, on ajoute :",["2,5 µL de tampon","25 µL de tampon","10 µL de tampon","0,25 µL de tampon"],0,"Concentration finale 1X : 25/10 = 2,5 µL."],
+["sbio","SB4","Un « mix » PCR est préparé pour 10 échantillons et 2 témoins, plus une marge d'une réaction. On prépare pour :",["13 réactions","10 réactions","12 réactions","11 réactions"],0,"10 + 2 + 1 : la marge compense les pertes de pipetage."],
+["sbio","SB5","Une culture à 10⁸ bactéries/mL est diluée au 10⁻⁶ et on étale 0,1 mL. On attend environ :",["10 colonies","100 colonies","1 000 colonies","1 colonie"],0,"10⁸ × 10⁻⁶ × 0,1 = 10."],
+["sbio","SB5","On compte 150 colonies après étalement de 0,1 mL de la dilution 10⁻⁵. Concentration de la culture :",["1,5 × 10⁸ UFC/mL","1,5 × 10⁷ UFC/mL","1,5 × 10⁶ UFC/mL","1,5 × 10⁹ UFC/mL"],0,"150 / 0,1 / 10⁻⁵ = 1,5 × 10⁸."],
+["sbio","SB5","Les phases de la courbe de croissance bactérienne en milieu non renouvelé sont, dans l'ordre :",["latence, croissance exponentielle, stationnaire, déclin","exponentielle, latence, déclin, stationnaire","stationnaire, latence, exponentielle, déclin","latence, déclin, exponentielle, stationnaire"],0,"Le temps de génération se calcule pendant la phase exponentielle."],
+["sbio","SB8","Un équipement de protection collective (EPC) est par exemple :",["une sorbonne ou un poste de sécurité microbiologique","des gants","des lunettes","une blouse"],0,"Les gants, lunettes et blouses sont des EPI (équipements individuels)."],
+["sbio","SB8","Le pictogramme « point d'exclamation » (SGH07) signale :",["un produit irritant ou nocif (toxicité moindre)","un produit explosif","un gaz sous pression","un produit dangereux pour l'environnement"],0,"Le SDS, par exemple, en porte un, avec le pictogramme inflammable."],
+["sbio","SB8","Le bromure d'éthidium (BET), ancien colorant de l'ADN, se manipule avec précaution car il est :",["mutagène (agent intercalant)","explosif","radioactif","corrosif pour le verre"],0,"On lui préfère aujourd'hui des colorants moins toxiques."]
+];
+
+</script>
+<script>
+{
+const MAT=[
+ {k:"maths",n:"Mathématiques",ch:[["M1","Suites"],["M2","Fonctions et dérivées"],["M3","Exponentielle et logarithme"],["M4","Intégrales et équations différentielles"],["M5","Probabilités et statistiques"],["M6","Échantillonnage"],["M7","Calcul et conversions"],["M8","Calcul algébrique et droites"]]},
+ {k:"chimie",n:"Chimie",ch:[["C1","Atome et classification"],["C2","Molécules et ions"],["C3","Solutions et quantité de matière"],["C4","Réactions et stœchiométrie"],["C5","Acide-base"],["C6","Oxydo-réduction et piles"],["C7","Cinétique"],["C8","Radioactivité"],["C9","Chimie organique et nomenclature"],["C10","Analyses chimiques"]]},
+ {k:"svt",n:"Biologie",ch:[["B1","Cellule et divisions"],["B2","ADN et génétique moléculaire"],["B3","Hérédité humaine"],["B4","Reproduction"],["B5","Immunologie"],["B6","Cancérisation"],["B7","Bactéries et virus"]]},
+ {k:"psycho",n:"Psychotechniques",ch:[["PSY1","Séries numériques"],["PSY2","Séries alphanumériques"],["PSY3","Dominos et cartes"],["PSY4","Logique et analogies"]]},
+ {k:"pts",n:"Culture PTS",ch:[["P1","Organisation de la PTS"],["P2","Criminalistique"],["P4","Qualité et sécurité"],["P5","Actualité et déontologie"]]},
+ {k:"droit",n:"Procédure pénale",ch:[["P3","Droit et procédure pénale"]]},
+ {k:"sbio",n:"Spécialité biologie",ch:[["SB1","Biologie moléculaire"],["SB2","Génétique forensique"],["SB3","Techniques d'analyse"],["SB4","Calculs de laboratoire"],["SB5","Microbiologie"],["SB6","Génomes et cellule"],["SB7","Physiologie et pharmacologie"],["SB8","Sécurité au laboratoire"]]},
+ {k:"autre",n:"Autres",ch:[["X","Autres questions"]]}
+];
+const CH={};MAT.forEach(m=>m.ch.forEach(([c,n])=>CH[c]={c,n,m:m.k}));
+const MATN=Object.fromEntries(MAT.map(m=>[m.k,m.n]));
+const SCI=["maths","chimie","svt"];
+const DAY=864e5, STEPS=[0,3,7,21];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash=s=>{let h=5381;for(const ch of s)h=(h*33^ch.codePointAt(0))>>>0;return "b"+h.toString(36)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+const BANK=BANK_RAW.map(r=>({id:hash(r[2]),code:r[1],q:r[2],c:r[3],a:Array.isArray(r[4])?r[4]:[r[4]],e:r[5],src:r[6]||"",ann:!!r[6]}));
+
+/* ---------- state ---------- */
+const KEY="pts-qcm-v1";
+let S={v:1,upd:0,q:{},exams:[],custom:[]};
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.v===1)S=Object.assign(S,x)}catch(e){}
+const all=()=>BANK.filter(q=>!q.ann||S.annIn).concat(S.custom);
+const ANN=()=>BANK.filter(q=>q.ann);
+let db=null,uid=null,saveT=null,saving=false,again=false;
+function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(db){clearTimeout(saveT);saveT=setTimeout(push,1500)}}
+async function push(){if(!db)return;if(saving){again=true;return}saving=true;
+ try{await db.doc("data/users/"+uid+"/state").set({upd:S.upd,q:S.q,exams:S.exams.slice(-80)})}catch(e){console.warn(e)}
+ saving=false;if(again){again=false;push()}}
+async function pushCustom(q){if(!db)return;try{await db.doc("data/users/"+uid+"/lists/custom/"+q.id).set(q)}catch(e){console.warn(e)}}
+async function delCustom(id){if(!db)return;try{await db.doc("data/users/"+uid+"/lists/custom/"+id).delete()}catch(e){console.warn(e)}}
+(async()=>{try{
+ if(!window.claude||!claude.use)return;
+ const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;
+ uid=await u.id();if(!uid)return;
+ const snap=await d.doc("data/users/"+uid+"/state").get();
+ const cs=await d.collection("data/users/"+uid+"/lists/custom").get();
+ db=d;
+ if(snap.exists){const r=snap.data();if((r.upd||0)>S.upd){S.q=JSON.parse(JSON.stringify(r.q||{}));S.exams=JSON.parse(JSON.stringify(r.exams||[]));S.upd=r.upd}}
+ const have=new Set(S.custom.map(q=>q.id));
+ const remote=cs.docs.map(x=>JSON.parse(JSON.stringify(x.data())));
+ remote.forEach(q=>{if(!have.has(q.id))S.custom.push(q)});
+ const rids=new Set(remote.map(q=>q.id));
+ S.custom.filter(q=>!rids.has(q.id)).forEach(pushCustom);
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ push();
+ $("sync").textContent="Progression synchronisée avec votre compte Claude (retrouvée sur tous vos appareils).";
+ if(!run)route();
+}catch(e){console.warn("sync off",e)}})();
+
+/* ---------- stats helpers ---------- */
+function record(q,ok){const s=S.q[q.id]||{n:0,ok:0,step:0,due:0};s.n++;if(ok)s.ok++;s.last=Date.now();s.lo=ok?1:0;
+ s.step=ok?Math.min((s.step||0)+1,3):0;s.due=ok?Date.now()+STEPS[s.step]*DAY:Date.now();S.q[q.id]=s}
+function chapStat(code){const qs=all().filter(q=>q.code===code);let n=0,ok=0,seen=0;qs.forEach(q=>{const s=S.q[q.id];if(s){seen++;n+=s.n;ok+=s.ok}});return{tot:qs.length,seen,n,ok,pct:n?Math.round(ok/n*100):null}}
+function matStat(k){let n=0,ok=0,seen=0,tot=0;MAT.find(m=>m.k===k).ch.forEach(([c])=>{const s=chapStat(c);n+=s.n;ok+=s.ok;seen+=s.seen;tot+=s.tot});return{n,ok,seen,tot,pct:n?Math.round(ok/n*100):null}}
+const cls=p=>p==null?"":p<50?"lo":p<75?"mid":"hi";
+const barH=p=>`<div class="bar"><i class="${cls(p)}" style="width:${p??0}%"></i></div>`;
+const dueList=()=>all().filter(q=>{const s=S.q[q.id];return s&&s.due<=Date.now()}).sort((a,b)=>S.q[a.id].due-S.q[b.id].due);
+const errList=()=>all().filter(q=>{const s=S.q[q.id];return s&&s.lo===0});
+
+/* ---------- views ---------- */
+let run=null,timerI=null;
+const V={};
+V.accueil=()=>{
+ const due=dueList(),err=errList(),seen=Object.keys(S.q).length;
+ let n=0,ok=0;Object.values(S.q).forEach(s=>{n+=s.n;ok+=s.ok});
+ const last=S.exams[S.exams.length-1];
+ const fresh=all().filter(q=>!S.q[q.id]).length;
+ const nToday=Math.min(20,due.length+fresh);
+ return `<div class="hero">
+ <section class="today">
+  <span class="tag" style="background:var(--tape);color:#2b3140;border:0;align-self:flex-start">Révision du jour</span>
+  <div class="big">${nToday}</div>
+  <p>${due.length?`${due.length} question${due.length>1?"s":""} à revoir aujourd'hui (rappels à J+3, J+7 et J+21), complétée${due.length>1?"s":""} par des questions jamais vues.`:"Aucune question à revoir aujourd'hui : la série est faite de questions jamais vues."}</p>
+  <div class="row"><button class="tape" data-act="daily" ${nToday?"":"disabled"}>Commencer la série</button>${err.length?`<button class="sec" data-go="carnet" style="background:var(--bg);color:var(--ink);border:0">Carnet d'erreurs (${err.length})</button>`:""}</div>
+ </section>
+ <section class="card">
+  <div class="kpis">
+   <div class="kpi"><b>${seen}</b><span>questions travaillées sur ${all().length}</span></div>
+   <div class="kpi"><b>${n?Math.round(ok/n*100)+" %":"–"}</b><span>de bonnes réponses</span></div>
+   <div class="kpi"><b>${last?last.note.toFixed(1).replace(".",","):"–"}</b><span>${last?"/20 au dernier examen":"pas encore d'examen blanc"}</span></div>
+  </div>
+  <h3 style="margin-top:20px">Maîtrise par matière</h3>
+  ${MAT.filter(m=>matStat(m.k).tot).map(m=>{const s=matStat(m.k);return `<div class="mrow"><span>${m.n}</span>${barH(s.pct)}<small>${s.pct==null?"–":s.pct+" %"}</small></div>`}).join("")}
+ </section></div>
+ <div class="grid">
+  <div class="card preset"><h3>Examen blanc scientifique</h3><p class="muted">60 questions de maths, chimie et biologie en 2 h, comme la durée de l'épreuve du concours technicien.</p><button data-act="preset" data-p="0">Lancer l'examen</button></div>
+  <div class="card preset"><h3>Travailler un chapitre</h3><p class="muted">Séries de 20 questions avec la correction expliquée après chaque réponse.</p><button class="sec" data-go="entrainement">Choisir un chapitre</button></div>
+  <div class="card preset"><h3>Ajouter vos questions d'annales</h3><p class="muted">Saisissez ou collez les questions de vos annales : elles rejoignent les révisions et les examens.</p><button class="sec" data-go="questions">Mes questions (${S.custom.length})</button></div>
+ </div>`};
+
+V.entrainement=()=>`<h2>Travailler par chapitre</h2><p class="muted">Correction immédiate après chaque question. Les chapitres reprennent les codes du plan de révision.</p>${annToggle()}
+ <div class="grid">${MAT.map(m=>{const chs=m.ch.filter(([c])=>chapStat(c).tot);if(!chs.length)return"";return `<section class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${m.n}</h3><button class="ghost" data-act="mat" data-m="${m.k}">Tout (20)</button></div>
+ ${chs.map(([c,n])=>{const s=chapStat(c);return `<div class="chap"><code>${c}</code><div><div>${esc(n)}</div><div class="muted">${s.seen}/${s.tot} vues${s.pct!=null?" · "+s.pct+" % réussite":""}</div>${barH(s.pct)}</div><button class="sec" data-act="chap" data-c="${c}">Réviser</button></div>`}).join("")}</section>`}).join("")}</div>`;
+
+const PRESETS=[
+ {t:"Examen blanc scientifique (technicien)",d:"60 questions, 20 par partie (mathématiques, chimie, biologie), en 2 h, avec une note sur 20 par partie comme sur la copie. L'épreuve réelle (coef. 3) mêle QCM, questions à réponse courte et problèmes.",mats:SCI,n:60,min:120},
+ {t:"Mini-examen scientifique",d:"30 questions de mathématiques, chimie et biologie en 1 h.",mats:SCI,n:30,min:60},
+ {t:"QCM des annales : technicien (2022–2024)",d:"Questions tirées des épreuves scientifiques officielles 2022, 2023 et 2024, reformulées en QCM. Une ou plusieurs réponses par question, sans point négatif, comme au concours.",mats:SCI,n:200,min:90,ann:true},
+ {t:"QCM des annales : biologie technicien principal (2024–2025)",d:"Questions tirées des sujets officiels de spécialité biologie, dont le QCM de 2024 (plusieurs réponses, tout juste exigé).",mats:["sbio"],n:200,min:40,ann:true},
+ {t:"Tests psychotechniques",d:"20 séries numériques, alphanumériques, dominos et cartes en 15 min. Ces tests ne sont pas notés au concours, mais le jury les consulte.",mats:["psycho"],n:20,min:15},
+ {t:"Droit et procédure pénale (technicien principal, interne)",d:"20 questions en 1 h, comme l'épreuve de QCM du concours interne de technicien principal.",mats:["droit"],n:20,min:60},
+ {t:"Spécialité biologie (technicien principal)",d:"20 questions de biologie moléculaire, génétique forensique, techniques et calculs de laboratoire en 30 min, comme la partie QCM de l'épreuve (0,5 point par question, tout juste exigé).",mats:["sbio"],n:20,min:30},
+ {t:"Culture police scientifique (préparation de l'oral)",d:"20 questions sur l'institution, la criminalistique et la qualité, en 20 min.",mats:["pts"],n:20,min:20}
+];
+V.examen=()=>`<h2>Examen blanc chronométré</h2>${annToggle()}<p class="muted">La correction et la note sur 20 s'affichent à la fin. Dans les annales 2022 à 2025, il n'y a pas de point négatif : 0,25 à 1 point par question, et il faut cocher toutes les bonnes réponses, sans erreur, pour avoir le point.</p>
+ <div class="card" style="margin-bottom:18px"><div class="row"><label for="pen" style="margin:0">Mauvaise réponse :</label><select id="pen" style="width:auto">${[[0,"0 point"],[0.25,"−0,25 point"],[0.5,"−0,5 point"],[1,"−1 point"]].map(([v,l])=>`<option value="${v}" ${+S.pen===v?"selected":""}>${l}</option>`).join("")}</select><span class="muted">Bonne réponse : +1 point ; sans réponse : 0.</span></div></div>
+ <div class="grid">${PRESETS.map((p,i)=>{const pool=(p.ann?ANN():all()).filter(q=>p.mats.includes(CH[q.code]?.m)).length;return `<div class="card preset"><h3>${esc(p.t)}</h3><p class="muted">${esc(p.d)}</p><span class="muted">${Math.min(p.n,pool)} questions disponibles sur ${p.n}</span><button data-act="preset" data-p="${i}">Commencer</button></div>`}).join("")}
+ <div class="card preset"><h3>Examen personnalisé</h3>
+  <div class="row">${MAT.filter(m=>matStat(m.k).tot).map(m=>`<label style="margin:0;font-weight:500"><input type="checkbox" name="cm" value="${m.k}" style="width:auto" ${SCI.includes(m.k)?"checked":""}> ${m.n}</label>`).join("")}</div>
+  <div class="row"><div style="flex:1"><label for="cn">Questions</label><input id="cn" type="number" min="5" max="200" value="40"></div><div style="flex:1"><label for="cd">Durée (min)</label><input id="cd" type="number" min="5" max="240" value="60"></div></div>
+  <label style="font-weight:500"><input type="checkbox" id="conly" style="width:auto"> Seulement mes questions</label>
+  <button data-act="custom">Commencer</button></div></div>
+ ${S.exams.length?`<h2 style="margin-top:30px">Derniers examens</h2>${histTable(8)}`:""}`;
+
+function annToggle(){return `<label class="card" style="display:flex;gap:10px;align-items:center;font-weight:500;margin:0 0 18px"><input type="checkbox" id="annIn" style="width:24px;height:24px;flex:none" ${S.annIn?"checked":""}> <span>Mélanger les ${ANN().length} questions tirées des annales officielles aux révisions et aux examens. <span class="muted">Par défaut, elles sont réservées aux examens « QCM des annales », pour qu'ils restent des examens blancs.</span></span></label>`}
+function histTable(k){return `<div class="scroll"><table><thead><tr><th>Date</th><th>Examen</th><th>Note</th><th>Bonnes</th><th>Temps</th></tr></thead><tbody>${S.exams.slice(-k).reverse().map(x=>`<tr><td>${new Date(x.t).toLocaleDateString("fr-FR")}</td><td>${esc(x.title)}</td><td><b>${x.note.toFixed(1).replace(".",",")}</b>/20</td><td>${x.ok}/${x.nq}</td><td>${Math.round(x.used/60)} min</td></tr>`).join("")}</tbody></table></div>`}
+
+V.carnet=()=>{const err=errList();return `<h2>Carnet d'erreurs</h2><p class="muted">Chaque question ratée y reste jusqu'à ce que vous y répondiez juste. Elle revient ensuite à J+3, J+7 puis J+21.</p>
+ ${err.length?`<div class="row" style="margin-bottom:16px"><button data-act="errs">Retravailler ${Math.min(err.length,20)} erreurs</button></div><div class="list">${err.map(q=>`<div class="item"><div class="row"><span class="tag">${q.code} · ${esc(CH[q.code]?.n||"")}</span><span class="muted">ratée le ${new Date(S.q[q.id].last).toLocaleDateString("fr-FR")}</span></div><p style="margin:8px 0 4px;font-weight:600">${esc(q.q)}</p><p class="muted" style="margin:0">Réponse : ${q.a.map(i=>esc(q.c[i])).join(" ; ")}</p></div>`).join("")}</div>`:`<div class="card">Aucune erreur en attente. Lancez une série pour remplir le carnet.</div>`}`};
+
+V.questions=()=>{const opts=MAT.map(m=>`<optgroup label="${m.n}">${m.ch.map(([c,n])=>`<option value="${c}">${c} · ${esc(n)}</option>`).join("")}</optgroup>`).join("");
+ return `<h2>Mes questions</h2><p class="muted">Ajoutez les questions de vos annales. Elles sont mélangées aux questions de départ dans les révisions et les examens de leur matière.</p>
+ <div class="grid">
+ <section class="card"><h3 id="fTitle">Ajouter une question</h3>
+  <label for="fc">Chapitre</label><select id="fc">${opts}</select>
+  <label for="fq">Question</label><textarea id="fq" style="min-height:80px"></textarea>
+  <label>Réponses (cochez la ou les bonnes)</label>
+  <div id="fopts">${[0,1,2,3].map(i=>optRow(i)).join("")}</div>
+  <button class="ghost" data-act="addopt">+ Ajouter une réponse</button>
+  <label for="fe">Explication (facultatif)</label><textarea id="fe" style="min-height:60px"></textarea>
+  <label for="fs">Source (facultatif)</label><input id="fs" placeholder="Annales 2023, épreuve scientifique">
+  <div class="row" style="margin-top:14px"><button data-act="saveq">Enregistrer</button><button class="sec hide" id="fcancel" data-act="cancelq">Annuler</button></div>
+ </section>
+ <section class="card"><h3>Coller plusieurs questions</h3>
+  <p class="muted" style="margin-top:0">Une question par bloc, séparés par une ligne vide. Mettez une * devant chaque bonne réponse.</p>
+  <pre>T: C5
+Q: Quel est le pH d'une solution où [H3O+] = 10^-4 mol/L ?
+A) 10
+*B) 4
+C) -4
+E: pH = -log[H3O+]
+S: Annales 2022</pre>
+  <label for="bc">Chapitre par défaut (si pas de ligne T:)</label><select id="bc">${opts}</select>
+  <label for="bt">Texte</label><textarea id="bt" style="min-height:160px"></textarea>
+  <button data-act="bulk" style="margin-top:10px">Importer</button>
+ </section></div>
+ <h2 style="margin-top:30px">${S.custom.length} question${S.custom.length>1?"s":""} ajoutée${S.custom.length>1?"s":""}</h2>
+ <input id="fsearch" placeholder="Rechercher dans mes questions" style="margin-bottom:12px">
+ <div class="list" id="clist">${clist("")}</div>
+ <h2 style="margin-top:30px">Sauvegarde</h2>
+ <div class="card"><p class="muted" style="margin-top:0">Copiez ce texte pour garder une copie de votre progression et de vos questions, ou collez une sauvegarde pour la restaurer (elle est fusionnée avec l'existant).</p>
+ <textarea id="bk" style="min-height:90px"></textarea><div class="row" style="margin-top:10px"><button class="sec" data-act="copybk">Copier ma sauvegarde</button><button class="sec" data-act="loadbk">Restaurer le texte collé</button></div></div>`};
+const optRow=(i,v="",ok=false)=>`<div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><input type="checkbox" class="fok" aria-label="Bonne réponse ${i+1}" style="width:24px;height:24px;flex:none" ${ok?"checked":""}><input class="fov" placeholder="Réponse ${String.fromCharCode(65+i)}" value="${esc(v)}"></div>`;
+function clist(f){f=f.toLowerCase();const l=S.custom.filter(q=>!f||q.q.toLowerCase().includes(f)).slice().reverse();
+ return l.length?l.map(q=>`<div class="item"><div class="row"><span class="tag">${esc(q.code)} · ${esc(CH[q.code]?.n||"")}</span><span><button class="ghost" data-act="editq" data-id="${esc(q.id)}">Modifier</button><button class="ghost" data-act="delq" data-id="${esc(q.id)}" style="color:var(--ko)">Supprimer</button></span></div><p style="margin:8px 0 4px;font-weight:600;white-space:pre-wrap">${esc(q.q)}</p><p class="muted" style="margin:0">${q.c.map((c,i)=>(q.a.includes(i)?"✔ ":"· ")+esc(c)).join("<br>")}${q.src?"<br>Source : "+esc(q.src):""}</p></div>`).join(""):`<p class="muted">Aucune question pour l'instant.</p>`}
+
+V.stats=()=>`<h2>Progression</h2>
+ <div class="grid">${MAT.filter(m=>matStat(m.k).tot).map(m=>{const s=matStat(m.k);return `<section class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${m.n}</h3><b>${s.pct==null?"–":s.pct+" %"}</b></div><p class="muted" style="margin:4px 0 8px">${s.seen}/${s.tot} questions vues · ${s.n} réponses</p>
+ ${m.ch.filter(([c])=>chapStat(c).tot).map(([c,n])=>{const x=chapStat(c);return `<div class="mrow"><span>${c} <span class="muted">${esc(n)}</span></span>${barH(x.pct)}<small>${x.pct==null?"–":x.pct+" %"}</small></div>`}).join("")}</section>`}).join("")}</div>
+ <h2 style="margin-top:30px">Points faibles</h2>${weak()}
+ <h2 style="margin-top:30px">Historique des examens</h2>${S.exams.length?histTable(50):`<p class="muted">Aucun examen blanc pour l'instant.</p>`}
+ <div style="margin-top:30px"><button class="sec" data-act="reset" style="color:var(--ko)">Remettre la progression à zéro</button></div>`;
+function weak(){const l=Object.keys(CH).map(c=>({c,...chapStat(c)})).filter(x=>x.n>=3&&x.pct<70).sort((a,b)=>a.pct-b.pct).slice(0,6);
+ return l.length?`<div class="list">${l.map(x=>`<div class="item"><div class="row"><span><b>${x.c}</b> ${esc(CH[x.c].n)} · ${x.pct} % de réussite</span><button class="sec" data-act="chap" data-c="${x.c}">Réviser</button></div></div>`).join("")}</div>`:`<p class="muted">Les chapitres sous 70 % de réussite (après au moins 3 réponses) apparaîtront ici.</p>`}
+
+V.format=()=>`<h2>Le format des épreuves</h2>
+ <div class="grid">
+ <section class="card"><h3>Technicien PTS</h3><p class="muted" style="margin-top:0">Arrêté du 26 juin 2020. Une note inférieure à 5/20 est éliminatoire.</p>
+ <table><tbody>
+ <tr><td>Étude de texte et composition</td><td>2 h 30</td><td>coef. 2 (externe)</td></tr>
+ <tr><td><b>Épreuve scientifique</b> : QCM, réponses courtes, problèmes (maths, biologie, chimie, niveau terminale)</td><td>2 h</td><td>coef. 3 (externe)</td></tr>
+ <tr><td>Tests psychotechniques</td><td>2 h</td><td>non notés</td></tr>
+ <tr><td>Entretien avec le jury</td><td>25 min</td><td>coef. 5</td></tr>
+ <tr><td>Langue étrangère (facultative)</td><td>15 min</td><td>coef. 1</td></tr></tbody></table></section>
+ <section class="card"><h3>Technicien principal PTS</h3><p class="muted" style="margin-top:0">Épreuves selon la spécialité choisie à l'inscription.</p>
+ <table><tbody>
+ <tr><td>Épreuve de connaissances dans la spécialité</td><td>3 h</td><td>coef. 2</td></tr>
+ <tr><td>Étude d'un dossier documentaire (externe et 3e concours)</td><td>2 h</td><td>coef. 1</td></tr>
+ <tr><td><b>QCM ou QRC de droit pénal et procédure pénale</b> (interne)</td><td>1 h</td><td>coef. 1</td></tr>
+ <tr><td>Tests psychotechniques</td><td>2 h</td><td>non notés</td></tr>
+ <tr><td>Entretien (30 min de préparation)</td><td>30 min</td><td>coef. 3</td></tr></tbody></table></section></div>
+ <div class="card" style="margin-top:18px"><h3>Ce que montrent les annales 2022–2025</h3><p style="margin:0">Technicien : l'épreuve scientifique de 2 h comporte trois parties notées chacune sur 20 (mathématiques, chimie, biologie). Chaque partie mêle un QCM de 4 à 20 questions (0,25 à 1 point, « la ou les bonnes réponses », sans point négatif) et des exercices rédigés : arbres de probabilités, suites, étude de fonction, titrage, pile, génétique, immunologie.<br>Technicien principal, biologie : épreuve de 3 h notée sur 60 (ramenée sur 20), dont un QCM de 10 à 20 questions à 0,5 point (tout juste exigé), puis des exercices de génétique moléculaire, microbiologie, préparation de solutions et pharmacologie. Le rapport du jury 2024 souligne que « les bases de biologie moléculaire » ne sont pas maîtrisées : c'est la priorité.</p></div>
+ <p class="muted"> Sources : <a href="https://www.police-nationale.interieur.gouv.fr/nous-rejoindre/nos-voies-dacces/devenir-scientifique/tppts/ext">police-nationale.interieur.gouv.fr</a>, <a href="https://www.concours-police-scientifique.fr/articles/epreuves-concours-technicien-pts">concours-police-scientifique.fr</a>.</p>`;
+
+/* ---------- sessions ---------- */
+function pick(pool,n,prefer){pool=shuffle(pool);if(prefer)pool.sort((a,b)=>score(a)-score(b));return pool.slice(0,n)}
+function score(q){const s=S.q[q.id];if(!s)return 0.5+Math.random()*0.1;return s.ok/s.n+Math.random()*0.2}
+function start(qs,mode,title,min){if(!qs.length){toast("Aucune question disponible");return}
+ run={mode,title,items:qs.map(q=>({q,ord:shuffle(q.c.map((_,i)=>i)),sel:[],done:false,flag:false})),i:0,t0:Date.now(),end:min?Date.now()+min*6e4:0,min,pen:+(S.pen||0),fin:false};
+ clearInterval(timerI);if(run.end)timerI=setInterval(tick,1000);
+ document.getElementById("nav").classList.add("hide");draw()}
+function tick(){if(!run||!run.end||run.fin)return;const left=run.end-Date.now();if(left<=0){finish();return}const el=$("tm");if(el){el.textContent=fmt(left);el.classList.toggle("low",left<5*6e4)}}
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+function draw(){const app=$("app");if(run.fin){app.innerHTML=results();return}
+ const it=run.items[run.i],q=it.q,multi=q.a.length>1,exam=run.mode==="exam";
+ const ok=it.done&&same(it.sel,q.a);
+ app.innerHTML=`<div class="qhead"><div><span class="tag">${esc(run.title)}</span> <span class="muted">Question ${run.i+1} / ${run.items.length} · ${esc(q.code)} ${esc(CH[q.code]?.n||"")}</span></div>
+  <div class="row">${run.end?`<span class="timer" id="tm">${fmt(run.end-Date.now())}</span>`:""}<button class="sec" data-act="quit">${exam?"Abandonner":"Terminer"}</button></div></div>
+  <p class="qtext">${esc(q.q)}${exam?`<br><span class="muted">Une ou plusieurs réponses</span>`:multi?`<br><span class="muted">Plusieurs réponses possibles</span>`:""}</p>
+  <div class="opts">${it.ord.map((ci,k)=>{let c="opt";if(it.sel.includes(ci))c+=" sel";if(it.done){if(q.a.includes(ci))c+=" good";else if(it.sel.includes(ci))c+=" bad"}return `<button class="${c}" data-act="opt" data-c="${ci}" ${it.done?"disabled":""}><span class="k">${String.fromCharCode(65+k)}</span><span>${esc(q.c[ci])}</span></button>`}).join("")}</div>
+  ${it.done?`<div class="expl ${ok?"ok":"ko"}"><b>${ok?"Bonne réponse.":"Réponse incorrecte."}</b> ${esc(q.e||"")}${q.src?`<br><span class="muted">Source : ${esc(q.src)}</span>`:""}</div>`:""}
+  <div class="row" style="margin-top:18px">
+   ${run.i>0&&exam?`<button class="sec" data-act="prev">Précédente</button>`:""}
+   ${!exam&&!it.done?`<button data-act="check" ${it.sel.length?"":"disabled"}>Valider</button>`:""}
+   ${exam||it.done?(run.i<run.items.length-1?`<button data-act="next">Suivante</button>`:`<button data-act="finish">${exam?"Rendre la copie":"Voir le bilan"}</button>`):""}
+   ${exam?`<button class="ghost" data-act="flag">${it.flag?"Retirer le marque-page":"Marquer pour y revenir"}</button>`:""}
+  </div>
+  ${exam?`<div class="navq">${run.items.map((x,k)=>`<button data-act="goto" data-k="${k}" class="${x.sel.length?"ans":""} ${x.flag?"flag":""} ${k===run.i?"cur":""}" aria-label="Question ${k+1}">${k+1}</button>`).join("")}</div><p class="muted">${run.items.filter(x=>x.sel.length).length} répondues sur ${run.items.length}. Cliquez une réponse sélectionnée pour la retirer.</p>`:""}`;
+ window.scrollTo({top:0})}
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+function finish(){clearInterval(timerI);run.fin=true;run.used=Math.round((Date.now()-run.t0)/1000);
+ if(run.mode==="exam"){let raw=0,ok=0;const by={};
+  run.items.forEach(it=>{const g=same(it.sel,it.q.a);it.done=true;const c=it.q.code;by[c]=by[c]||[0,0];by[c][1]++;
+   if(it.sel.length){record(it.q,g);if(g){raw++;ok++;by[c][0]++}else raw-=run.pen}});
+  run.ok=ok;run.note=Math.max(0,raw)/run.items.length*20;
+  S.exams.push({t:Date.now(),title:run.title,note:run.note,ok,nq:run.items.length,used:run.used,pen:run.pen,by})}
+ else{run.ok=run.items.filter(it=>it.done&&same(it.sel,it.q.a)).length;run.nq=run.items.filter(it=>it.done).length}
+ save();draw()}
+function results(){const exam=run.mode==="exam";const by={};run.items.forEach(it=>{const c=it.q.code;by[c]=by[c]||[0,0];if(exam||it.done){by[c][1]++;if(same(it.sel,it.q.a))by[c][0]++}});
+ const nq=exam?run.items.length:run.nq;
+ return `<div class="hero"><section class="card"><span class="tag">${esc(run.title)}</span>
+  ${exam?`<div class="score">${run.note.toFixed(1).replace(".",",")}<span style="font-size:.4em">/20</span></div><p>${run.ok} bonnes réponses sur ${nq}, en ${fmt(run.used*1000)}${run.pen?` · ${String(run.pen).replace(".",",")} point retiré par erreur`:""}.${run.note<5?" <b style='color:var(--ko)'>Sous la note éliminatoire de 5/20.</b>":""}</p>`
+  :`<div class="score">${run.ok}<span style="font-size:.4em">/${nq}</span></div><p>bonnes réponses.</p>`}
+  <div class="row"><button data-act="home">Retour à l'accueil</button>${run.items.some(it=>!same(it.sel,it.q.a)&&(exam||it.done))?`<button class="sec" data-act="redo">Refaire les erreurs</button>`:""}</div></section>
+  <section class="card">${(()=>{const bm={};Object.entries(by).forEach(([c,[o,n]])=>{const m=CH[c]?.m||"autre";bm[m]=bm[m]||[0,0];bm[m][0]+=o;bm[m][1]+=n});const e=Object.entries(bm).filter(([,v])=>v[1]);return exam&&e.length>1?`<h3>Note par partie</h3><div class="kpis" style="margin-bottom:16px">${e.map(([m,[o,n]])=>`<div class="kpi"><b>${(o/n*20).toFixed(1).replace(".",",")}</b><span>${esc(MATN[m]||m)} /20</span></div>`).join("")}</div>`:""})()}<h3>Par chapitre</h3>${Object.entries(by).filter(([,v])=>v[1]).map(([c,[o,n]])=>{const p=Math.round(o/n*100);return `<div class="mrow"><span>${esc(c)} <span class="muted">${esc(CH[c]?.n||"")}</span></span>${barH(p)}<small>${o}/${n}</small></div>`}).join("")}</section></div>
+  ${exam?`<h2>Correction</h2><div class="list">${run.items.map((it,k)=>{const g=same(it.sel,it.q.a);return `<div class="item"><div class="row"><b>${k+1}. ${g?"✔":it.sel.length?"✘":"Sans réponse"}</b><span class="tag">${esc(it.q.code)}</span></div><p style="margin:6px 0;font-weight:600;white-space:pre-wrap">${esc(it.q.q)}</p><p style="margin:0">${it.q.c.map((c,i)=>`<span style="${it.q.a.includes(i)?"color:var(--ok);font-weight:600":it.sel.includes(i)?"color:var(--ko);text-decoration:line-through":""}">${esc(c)}</span>`).join(" · ")}</p>${it.q.e?`<p class="muted" style="margin:6px 0 0">${esc(it.q.e)}</p>`:""}</div>`}).join("")}</div>`:""}`}
+function endRun(){clearInterval(timerI);run=null;$("nav").classList.remove("hide")}
+
+/* ---------- ui ---------- */
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
+let mCb=null;function ask(t,x,cb){$("mTitle").textContent=t;$("mText").textContent=x;mCb=cb;$("modal").classList.add("on");$("mOk").focus()}
+$("mOk").onclick=()=>{$("modal").classList.remove("on");mCb&&mCb()};$("mNo").onclick=()=>$("modal").classList.remove("on");
+function route(){if(run){draw();return}const v=(location.hash||"#accueil").slice(1);const f=V[v]||V.accueil;$("app").innerHTML=f();
+ document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+(V[v]?v:"accueil")))}
+window.addEventListener("hashchange",()=>{if(!run)route()});
+let editId=null;
+function readForm(){const code=$("fc").value,q=$("fq").value.trim();const rows=[...document.querySelectorAll("#fopts .row")];const c=[],a=[];
+ rows.forEach(r=>{const v=r.querySelector(".fov").value.trim();if(v){if(r.querySelector(".fok").checked)a.push(c.length);c.push(v)}});
+ if(!q||c.length<2||!a.length){toast("Il faut une question, 2 réponses et au moins une bonne");return null}
+ return{id:editId||"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),code,q,c,a,e:$("fe").value.trim(),src:$("fs").value.trim()}}
+function parseBulk(txt,def){const out=[];txt.replace(/\r/g,"").split(/\n\s*\n/).forEach(b=>{let q="",code=def,e="",src="";const c=[],a=[];let last=null;
+ b.split("\n").forEach(l=>{const t=l.trim();if(!t)return;let m;
+  if(m=t.match(/^T\s*:\s*(.+)$/i)){const k=m[1].trim().toUpperCase();if(CH[k])code=k;last=null}
+  else if(m=t.match(/^Q\s*:\s*(.*)$/i)){q=m[1];last="q"}
+  else if(m=t.match(/^(\*?)\s*([A-H])[).]\s*(\*?)\s*(.+)$/)){if(m[1]||m[3])a.push(c.length);c.push(m[4]);last="c"}
+  else if(m=t.match(/^E\s*:\s*(.*)$/i)){e=m[1];last="e"}
+  else if(m=t.match(/^S\s*:\s*(.*)$/i)){src=m[1];last=null}
+  else if(last==="q")q+="\n"+t;else if(last==="e")e+=" "+t;else if(last==="c")c[c.length-1]+=" "+t;else if(!q){q=t;last="q"}});
+ if(q&&c.length>=2&&a.length)out.push({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),code,q,c,a,e,src})});return out}
+
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],[data-go]");if(!b)return;
+ if(b.dataset.go){location.hash=b.dataset.go;if(!run)route();return}
+ const act=b.dataset.act,d=b.dataset;
+ if(act==="daily"){const due=dueList().slice(0,20);const fresh=shuffle(all().filter(q=>!S.q[q.id])).slice(0,20-due.length);start(shuffle(due.concat(fresh)),"train","Révision du jour")}
+ else if(act==="chap"){start(pick(all().filter(q=>q.code===d.c),20,true),"train",d.c+" · "+CH[d.c].n)}
+ else if(act==="mat"){start(pick(all().filter(q=>CH[q.code]?.m===d.m),20,true),"train",MATN[d.m])}
+ else if(act==="errs"){start(shuffle(errList()).slice(0,20),"train","Carnet d'erreurs")}
+ else if(act==="preset"){const p=PRESETS[+d.p];S.pen=+($("pen")?.value??S.pen??0);const pl=(p.ann?ANN():all()).filter(q=>p.mats.includes(CH[q.code]?.m));start(p.ann?shuffle(pl).slice(0,p.n):examPickM(pl,p.n,p.mats),"exam",p.t,p.min)}
+ else if(act==="custom"){const mats=[...document.querySelectorAll("input[name=cm]:checked")].map(x=>x.value);S.pen=+$("pen").value;
+  let pool=all().filter(q=>mats.includes(CH[q.code]?.m));if($("conly").checked)pool=pool.filter(q=>q.id[0]==="c");
+  start(examPickM(pool,Math.max(1,+$("cn").value||40),mats),"exam","Examen personnalisé",Math.max(1,+$("cd").value||60))}
+ else if(act==="opt"&&run){const it=run.items[run.i],ci=+d.c;if(it.done)return;const multi=it.q.a.length>1;
+  if(it.sel.includes(ci))it.sel=it.sel.filter(x=>x!==ci);else it.sel=(multi||run.mode==="exam")?it.sel.concat(ci):[ci];
+  if(run.mode==="train"&&!multi&&it.sel.length){check()}else draw()}
+ else if(act==="check"&&run)check();
+ else if(act==="next"&&run){run.i++;draw()}
+ else if(act==="prev"&&run){run.i--;draw()}
+ else if(act==="goto"&&run){run.i=+d.k;draw()}
+ else if(act==="flag"&&run){run.items[run.i].flag=!run.items[run.i].flag;draw()}
+ else if(act==="finish"&&run){if(run.mode==="exam"){const left=run.items.filter(x=>!x.sel.length).length;ask("Rendre la copie ?",left?`${left} question${left>1?"s":""} sans réponse.`:"Toutes les questions ont une réponse.",finish)}else finish()}
+ else if(act==="quit"&&run){if(run.mode==="exam")ask("Abandonner l'examen ?","Vos réponses ne seront pas notées.",()=>{endRun();route()});else finish()}
+ else if(act==="home"){endRun();location.hash="accueil";route()}
+ else if(act==="redo"){const exam=run.mode==="exam";const qs=run.items.filter(it=>(exam||it.done)&&!same(it.sel,it.q.a)).map(it=>it.q);endRun();start(qs,"train","Reprise des erreurs")}
+ else if(act==="addopt"){const n=document.querySelectorAll("#fopts .row").length;if(n<8)$("fopts").insertAdjacentHTML("beforeend",optRow(n))}
+ else if(act==="saveq"){const q=readForm();if(!q)return;const i=S.custom.findIndex(x=>x.id===q.id);if(i>=0)S.custom[i]=q;else S.custom.push(q);
+  save();pushCustom(q);const keep=q.code;editId=null;route();$("fc").value=keep;$("bc").value=keep;toast("Question enregistrée")}
+ else if(act==="cancelq"){editId=null;route()}
+ else if(act==="editq"){const q=S.custom.find(x=>x.id===d.id);if(!q)return;editId=q.id;$("fTitle").textContent="Modifier la question";$("fc").value=q.code;$("fq").value=q.q;$("fe").value=q.e||"";$("fs").value=q.src||"";
+  $("fopts").innerHTML=q.c.map((c,i)=>optRow(i,c,q.a.includes(i))).join("");$("fcancel").classList.remove("hide");$("fTitle").scrollIntoView({behavior:"smooth"})}
+ else if(act==="delq"){ask("Supprimer cette question ?","Sa progression sera aussi effacée.",()=>{S.custom=S.custom.filter(x=>x.id!==d.id);delete S.q[d.id];save();delCustom(d.id);route()})}
+ else if(act==="bulk"){const l=parseBulk($("bt").value,$("bc").value);if(!l.length){toast("Aucune question reconnue : vérifiez le format");return}
+  S.custom.push(...l);save();l.forEach(pushCustom);route();toast(l.length+" question"+(l.length>1?"s importées":" importée"))}
+ else if(act==="copybk"){const t=JSON.stringify({v:1,q:S.q,exams:S.exams,custom:S.custom});$("bk").value=t;navigator.clipboard?.writeText(t).then(()=>toast("Sauvegarde copiée"),()=>{$("bk").select();toast("Sélectionnée : copiez-la")})}
+ else if(act==="loadbk"){try{const x=JSON.parse($("bk").value);const have=new Set(S.custom.map(q=>q.id));const add=(x.custom||[]).filter(q=>q&&q.id&&q.q&&Array.isArray(q.c)&&Array.isArray(q.a)&&!have.has(q.id));
+  S.custom.push(...add);add.forEach(pushCustom);for(const[k,v]of Object.entries(x.q||{}))if(!S.q[k]||(v.last||0)>(S.q[k].last||0))S.q[k]=v;
+  const ts=new Set(S.exams.map(e=>e.t));(x.exams||[]).forEach(e=>{if(!ts.has(e.t))S.exams.push(e)});S.exams.sort((a,b)=>a.t-b.t);save();route();toast("Sauvegarde restaurée")}catch(e){toast("Texte de sauvegarde illisible")}}
+ else if(act==="reset"){ask("Remettre la progression à zéro ?","Scores, historique et carnet d'erreurs seront effacés. Vos questions ajoutées sont conservées.",()=>{S.q={};S.exams=[];save();route()})}
+});
+function examPickM(pool,n,mats){if(mats.length<2)return examPick(pool,n);const per=Math.floor(n/mats.length);let out=[];mats.forEach((m,i)=>{out=out.concat(examPick(pool.filter(q=>CH[q.code]?.m===m),i===mats.length-1?n-per*(mats.length-1):per))});return out.sort((a,b)=>mats.indexOf(CH[a.code].m)-mats.indexOf(CH[b.code].m))}
+function examPick(pool,n){const by={};shuffle(pool).forEach(q=>{(by[q.code]=by[q.code]||[]).push(q)});const out=[];const keys=Object.keys(by);
+ while(out.length<n&&keys.some(k=>by[k].length)){for(const k of shuffle(keys)){if(by[k].length&&out.length<n)out.push(by[k].pop())}}return shuffle(out)}
+function check(){const it=run.items[run.i];if(!it.sel.length)return;it.done=true;record(it.q,same(it.sel,it.q.a));save();draw()}
+document.addEventListener("input",ev=>{if(ev.target.id==="fsearch")$("clist").innerHTML=clist(ev.target.value);if(ev.target.id==="pen"){S.pen=+ev.target.value;save()}});
+document.addEventListener("change",ev=>{if(ev.target.id==="pen"){S.pen=+ev.target.value;save()}if(ev.target.id==="annIn"){S.annIn=ev.target.checked;save();route()}});
+document.addEventListener("keydown",ev=>{if(ev.target.tagName==="BUTTON"&&(ev.key==="Enter"||ev.key===" "))return;if(!run||run.fin||/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)||$("modal").classList.contains("on"))return;const it=run.items[run.i];
+ const k=ev.key.toUpperCase();const idx=k.charCodeAt(0)-65;if(k.length===1&&idx>=0&&idx<it.ord.length){document.querySelectorAll(".opt")[idx]?.click()}
+ else if(ev.key==="Enter"||ev.key==="ArrowRight"){const b=document.querySelector('[data-act="check"]:not([disabled]),[data-act="next"]');b&&b.click()}
+ else if(ev.key==="ArrowLeft"&&run.mode==="exam"&&run.i>0){run.i--;draw()}});
+route();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
