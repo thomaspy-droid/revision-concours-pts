@@ -4908,6 +4908,7 @@ function mergeIn(x){if(!x)return;
  S.redac=S.redac||{};for(const[k,v]of Object.entries(x.redac||{})){const l=S.redac[k];if(!l)S.redac[k]=v;else{const ts=new Set((l.notes||[]).map(n=>n.t));l.notes=(l.notes||[]).concat((v.notes||[]).filter(n=>!ts.has(n.t)))}}
  S.sess=Object.assign({},x.sess||{},S.sess||{});S.rdl=Object.assign({},x.rdl||{},S.rdl||{});
  S.pg=S.pg||{};for(const[c,p]of Object.entries(x.pg||{}))S.pg[c]=[...new Set((S.pg[c]||[]).concat(p||[]))].sort((a,b)=>a-b);
+ S.bil=S.bil||{};for(const[d,v]of Object.entries(x.bil||{}))if(!S.bil[d]||(v&&(v.t||0)>(S.bil[d].t||0)))S.bil[d]=v;
  ["lastF","lastR"].forEach(k=>{if(x[k]&&(!S[k]||x[k].d>S[k].d))S[k]=x[k]});
  if((x.upd||0)>(S.upd||0)){["goal","pen","annIn","day","oral"].forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}}
 function sbStatus(t){sbState=t;const e=$("sync");if(e)e.textContent=t;const c=$("sbst");if(c)c.textContent=t}
@@ -4915,7 +4916,7 @@ async function sbPull(){if(!SB_ON||!sbCode)return;try{const r=await rpc("get_pro
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await sbSend();if(!run)route();sbStatus("Progression synchronisée entre vos appareils (dernière synchro à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+").")}
  catch(e){console.warn(e);sbStatus("Synchronisation impossible pour l'instant (hors ligne ?) : la progression reste enregistrée sur cet appareil.")}}
 async function sbSend(){if(!SB_ON||!sbCode)return;if(sbBusy){clearTimeout(sbT);sbT=setTimeout(sbSend,1500);return}sbBusy=true;
- try{const d={v:1,upd:S.upd=Math.max(S.upd||0,Date.now()),seen:Date.now(),q:S.q,exams:S.exams.slice(-150),custom:S.custom,deleted:S.deleted||[],days:S.days||{},badges:S.badges||{},goal:S.goal,pen:S.pen,annIn:S.annIn,day:S.day,oral:S.oral||{},oralRuns:S.oralRuns||[],redac:S.redac||{},sess:S.sess||{},rdl:S.rdl||{},pg:S.pg||{},lastF:S.lastF||null,lastR:S.lastR||null};
+ try{const d={v:1,upd:S.upd=Math.max(S.upd||0,Date.now()),seen:Date.now(),q:S.q,exams:S.exams.slice(-150),custom:S.custom,deleted:S.deleted||[],days:S.days||{},badges:S.badges||{},goal:S.goal,pen:S.pen,annIn:S.annIn,day:S.day,oral:S.oral||{},oralRuns:S.oralRuns||[],redac:S.redac||{},sess:S.sess||{},rdl:S.rdl||{},pg:S.pg||{},lastF:S.lastF||null,lastR:S.lastR||null,bil:S.bil||{}};
   await rpc("put_progress",{p_code:sbCode,p_data:d,p_upd:d.upd});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
  catch(e){console.warn(e)}sbBusy=false}
 window.sbPush=()=>{if(!SB_ON||!sbCode)return;clearTimeout(sbT);sbT=setTimeout(sbSend,2000)};
@@ -5050,7 +5051,7 @@ const GROUPS={jour:["jour","accueil"],rev:["entrainement","fiches","carnet"],exa
 const SUB={rev:[["entrainement","Par chapitre"],["fiches","Fiches"],["carnet","Carnet d'erreurs"]],exa:[["examen","Examens blancs"],["oral","Oral"],["ecrit","Écrits"]],plus:[["stats","Progression"],["questions","Mes questions et synchro"],["format","Le concours"]]};
 const grpOf=v=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(v))||"jour";
 V.plus=()=>V.stats();
-const APP_VER="14/12/2026 à 21h14";
+const APP_VER="14/12/2026 à 21h48";
 function verCard(){const sw="serviceWorker" in navigator&&location.protocol==="https:";return `<section class="card" style="margin-top:22px"><h3 style="margin-top:0">Version de l'appli</h3><p class="muted" style="margin:0 0 10px">Version du ${APP_VER}. L'appli se met à jour seule à l'ouverture.</p>${sw?`<button class="sec" data-act="forceupd">Forcer la mise à jour</button>`:""}</section>`}
 {const o=V.stats;V.stats=()=>o()+verCard();}
 async function forceUpd(){try{toast("Mise à jour…")}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+"?v="+Date.now()+location.hash)}
@@ -5141,6 +5142,7 @@ V.bilan=()=>{const t0=pDate(tdy()).getTime();const qs=Object.values(S.q).filter(
  <p>${qs.length?`<b>${qs.length}</b> question${qs.length>1?"s":""} aujourd'hui, <b>${ok}</b> réussie${ok>1?"s":""} (${Math.round(ok/qs.length*100)} %).`:"Pas de QCM aujourd'hui."}${errList().length?` Carnet d'erreurs : ${errList().length}.`:""}</p>
  ${w&&(readT.length||left.length)?`<p>📖 Lecture du Dunod cette semaine : ${readT.map(x=>`${esc(x.c)} ${x.p.length-x.left.length}/${x.p.length} pages`).join(", ")||"rien encore"}${left.length?`. Reste ${left.map(x=>esc(x.c)+" "+pLabel(x.left)).join(", ")} (rattrapage samedi si besoin).`:". Tout est lu."}</p>`:""}
  <p><b>En 10 minutes :</b> sans regarder, dites ou écrivez les 3 idées à retenir de la séance, puis relisez les explications des questions ratées.</p>
+ ${bilNotesForm()}
  <p class="muted">${esc(nx)}</p>
  <div class="row">${errList().length?`<button class="sec" data-go="carnet">Carnet d'erreurs</button>`:""}<button data-go="jour">Terminer</button></div></section>`};
 function nextHint(){const w=curWeek();if(!w)return"";const ch=nextChunk(w);if((S.rdl||{})[tdy()])return "Prochain soir court : rappel de la fiche lue aujourd'hui (schéma à compléter), puis QCM sur les erreurs et les points faibles.";return ch?`Prochain soir court : lecture courte de ${ch.c} ${pLabel(ch.pages)}.`:"Toutes les pages de la semaine sont lues : les soirs courts passent en rappel de fiche et QCM ciblés."}
@@ -5153,6 +5155,22 @@ function readLine(){const w=curWeek();const u=wkPages(w);if(!u.length||new Date(
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
  if(a==="pgall"){const u=wkPages(curWeek()).find(x=>x.c===b.dataset.c);if(u)ask(`Marquer ${u.c} ${pLabel(u.left)} comme lues ?`,"La séance du soir en tiendra compte.",()=>{markRead(u.c,u.left);route()})}
  else if(a==="seqread"){const st=SEQ&&SEQ[SEQ.i];if(st&&st.pages)markRead(st.c,st.pages);$("fmodal").classList.remove("on");route()}});
+
+/* notes du bilan : S.bil = {jour:{err,flou,t}} */
+const bilOf=d=>(S.bil||{})[d]||{};
+function bilNotesForm(){const b=bilOf(tdy());return `<div style="margin:14px 0"><label for="bilErr" style="font-weight:600;display:block;margin-bottom:4px">Pourquoi je me suis trompée</label><textarea id="bilErr" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="Une ligne par erreur : « confondu Z et A », « lu trop vite »…">${esc(b.err||"")}</textarea>
+ <label for="bilFlou" style="font-weight:600;display:block;margin:10px 0 4px">Ce qui reste flou</label><textarea id="bilFlou" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="À revoir à la prochaine séance">${esc(b.flou||"")}</textarea>
+ <p class="muted" id="bilSt" style="margin:4px 0 0;font-size:13px">Enregistré automatiquement. Ces notes reviennent au début de la prochaine séance.</p></div>${bilHist()}`}
+function lastBil(){const t=tdy();const ks=Object.keys(S.bil||{}).filter(d=>d<t&&((S.bil[d].err||"").trim()||(S.bil[d].flou||"").trim())).sort();const d=ks.pop();return d?{d,...S.bil[d]}:null}
+function bilBox(b,title){if(!b)return"";return `<div class="card" style="margin:0 0 14px;background:var(--coBg)"><b>${title||"Mes notes du dernier bilan"} (${esc(dFR(b.d,{weekday:"long",day:"numeric",month:"long"}))})</b>${(b.err||"").trim()?`<p style="margin:6px 0 0"><span class="muted">Erreurs :</span> ${esc(b.err).replace(/\n/g,"<br>")}</p>`:""}${(b.flou||"").trim()?`<p style="margin:6px 0 0"><span class="muted">Reste flou :</span> ${esc(b.flou).replace(/\n/g,"<br>")}</p>`:""}</div>`}
+function bilHist(){const ks=Object.keys(S.bil||{}).filter(d=>d<tdy()&&((S.bil[d].err||"").trim()||(S.bil[d].flou||"").trim())).sort().reverse();if(!ks.length)return"";
+ return `<details style="margin:0 0 14px"><summary style="cursor:pointer;font-weight:600">Mes notes des bilans précédents (${ks.length})</summary>${ks.map(d=>bilBox({d,...S.bil[d]},"Bilan")).join("")}</details>`}
+let bilT=null;
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id!=="bilErr"&&t.id!=="bilFlou")return;S.bil=S.bil||{};const d=tdy();const b=S.bil[d]=S.bil[d]||{};b[t.id==="bilErr"?"err":"flou"]=t.value.slice(0,2000);b.t=Date.now();
+ clearTimeout(bilT);bilT=setTimeout(()=>{save();const st=$("bilSt");if(st)st.textContent="Enregistré."},600)});
+/* au début de la séance suivante : dans « Aujourd'hui » et dans la fiche de rappel */
+{const TB2=todayBlock;todayBlock=()=>{const t=TB2();const b=lastBil();if(!b||new Date().getDay()===6)return t;return {...t,html:bilBox(b)+t.html}}}
+{const SG=seqGo;seqGo=function(i){SG(i);const st=SEQ&&SEQ[i];const b=lastBil();if(st&&st.fiche&&b&&i===0)setTimeout(()=>{const a=$("fA");if(a)a.insertAdjacentHTML("afterbegin",bilBox(b))},10)}}
 
 checkBadges();
 route();
