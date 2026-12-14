@@ -4791,11 +4791,11 @@ function todayBlock(){
   const prev=PLAN[k-1];h=`<p><b>Dimanche, 1 h 30.</b> Relecture J+7 des fiches de la semaine précédente${prev&&prev.s.length?" ("+esc(prev.s.join(", "))+")":""} (15 min)${w.r.length?", relecture J+30 de "+esc(w.r.join(", "))+" (15 min)":""}, carnet d'erreurs, fiche ${p} dite à voix haute, 20 min de psychotechniques, puis placez les chapitres de la semaine prochaine sur les jours longs.</p><div class="row"><button data-go="carnet">Carnet d'erreurs (${errList().length})</button><button class="sec" data-act="fiche" data-c="${p}">Fiche ${p}</button><button class="sec" data-act="preset" data-p="4">Psychotechniques (15 min)</button></div>${PLAN[k+1]?`<p class="muted" style="margin-top:12px">Semaine prochaine : ${esc(PLAN[k+1].sci)}${PLAN[k+1].oth?" · "+esc(PLAN[k+1].oth):""}.</p>`:""}`}
  else{const t=dayType();
   const sw=`<div class="row" role="group" aria-label="Type de journée"><button class="${t==="long"?"":"sec"}" data-act="daytype" data-t="long">Jour long (retour 15h30)</button><button class="${t==="court"?"":"sec"}" data-act="daytype" data-t="court">Jour court (retour 18h)</button></div>`;
-  const sci=w.s.filter(c=>CH[c]);const nxt=sci.slice().sort((a,b)=>(chapStat(a).pct??-1)-(chapStat(b).pct??-1))[0];
+  const sci=w.s.filter(c=>CH[c]);const u0=typeof wkPages==="function"?wkPages(w).find(x=>x.left.length&&CH[x.c]):null;const nxt=u0?u0.c:sci.slice().sort((a,b)=>(chapStat(a).pct??-1)-(chapStat(b).pct??-1))[0];
   if(t==="long"){short=nxt?`jour long : cours actif ${nxt} (${CH[nxt].n}) + 20 QCM`:"jour long : "+w.sci;
    h=`${sw}<p style="margin-top:12px"><b>1 h 30 :</b> ${nxt?`lisez la fiche Dunod de <b>${nxt} ${esc(CH[nxt].n)}</b> (25 min${dunod(nxt)&&/p\. /.test(dunod(nxt))?", "+esc(dunod(nxt).split(" · ").pop()):""}), faites votre fiche d'une page de mémoire, comparez avec la fiche de l'appli, puis la série de 20 QCM.`:esc(w.sci)+"."}</p>${nxt?`<div class="row"><button data-act="fiche" data-c="${nxt}">1. Fiche ${nxt}</button><button class="sec" data-act="chap" data-c="${nxt}">2. Série de 20 QCM</button></div>`:`<div class="row"><button data-act="daily">Série du jour</button><button class="sec" data-go="carnet">Carnet d'erreurs</button></div>`}`}
-  else{short=`jour court : ${due?due+" question(s) à revoir":"série de QCM"}`;
-   h=`${sw}<p style="margin-top:12px"><b>30 à 45 min :</b> la série du jour (questions à revoir à J+3, J+7 et J+21, complétées par des nouvelles)${nxt?`, ou 20 QCM de ${nxt}`:""}.</p><div class="row"><button data-act="daily">Série du jour${due?` (${due} à revoir)`:""}</button>${nxt?`<button class="sec" data-act="chap" data-c="${nxt}">20 QCM ${nxt}</button>`:""}</div>`}}
+  else{const sm=shortMode();short=sm.read?`jour court : lecture courte ${sm.read.c} ${pLabel(sm.read.pages)} + QCM`:"jour court : rappel de fiche + QCM sur les erreurs";
+   h=`${sw}${shortHtml()}`}}
  return {k,html:h,short}}
 V.jour=()=>{const now=Date.now(),k=weekIdx(now),tb=todayBlock(),w=PLAN[Math.max(0,Math.min(k,PLAN.length-1))];
  const jours=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -4906,13 +4906,16 @@ function mergeIn(x){if(!x)return;
  S.badges=Object.assign({},x.badges||{},S.badges||{});
  S.oralRuns=S.oralRuns||[];const ot=new Set(S.oralRuns.map(r=>r.t));(x.oralRuns||[]).forEach(r=>{if(!ot.has(r.t))S.oralRuns.push(r)});
  S.redac=S.redac||{};for(const[k,v]of Object.entries(x.redac||{})){const l=S.redac[k];if(!l)S.redac[k]=v;else{const ts=new Set((l.notes||[]).map(n=>n.t));l.notes=(l.notes||[]).concat((v.notes||[]).filter(n=>!ts.has(n.t)))}}
+ S.sess=Object.assign({},x.sess||{},S.sess||{});S.rdl=Object.assign({},x.rdl||{},S.rdl||{});
+ S.pg=S.pg||{};for(const[c,p]of Object.entries(x.pg||{}))S.pg[c]=[...new Set((S.pg[c]||[]).concat(p||[]))].sort((a,b)=>a-b);
+ ["lastF","lastR"].forEach(k=>{if(x[k]&&(!S[k]||x[k].d>S[k].d))S[k]=x[k]});
  if((x.upd||0)>(S.upd||0)){["goal","pen","annIn","day","oral"].forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}}
 function sbStatus(t){sbState=t;const e=$("sync");if(e)e.textContent=t;const c=$("sbst");if(c)c.textContent=t}
 async function sbPull(){if(!SB_ON||!sbCode)return;try{const r=await rpc("get_progress",{p_code:sbCode});if(r&&r.data)mergeIn(r.data);
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await sbSend();if(!run)route();sbStatus("Progression synchronisée entre vos appareils (dernière synchro à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+").")}
  catch(e){console.warn(e);sbStatus("Synchronisation impossible pour l'instant (hors ligne ?) : la progression reste enregistrée sur cet appareil.")}}
 async function sbSend(){if(!SB_ON||!sbCode)return;if(sbBusy){clearTimeout(sbT);sbT=setTimeout(sbSend,1500);return}sbBusy=true;
- try{const d={v:1,upd:S.upd=Math.max(S.upd||0,Date.now()),seen:Date.now(),q:S.q,exams:S.exams.slice(-150),custom:S.custom,deleted:S.deleted||[],days:S.days||{},badges:S.badges||{},goal:S.goal,pen:S.pen,annIn:S.annIn,day:S.day,oral:S.oral||{},oralRuns:S.oralRuns||[],redac:S.redac||{}};
+ try{const d={v:1,upd:S.upd=Math.max(S.upd||0,Date.now()),seen:Date.now(),q:S.q,exams:S.exams.slice(-150),custom:S.custom,deleted:S.deleted||[],days:S.days||{},badges:S.badges||{},goal:S.goal,pen:S.pen,annIn:S.annIn,day:S.day,oral:S.oral||{},oralRuns:S.oralRuns||[],redac:S.redac||{},sess:S.sess||{},rdl:S.rdl||{},pg:S.pg||{},lastF:S.lastF||null,lastR:S.lastR||null};
   await rpc("put_progress",{p_code:sbCode,p_data:d,p_upd:d.upd});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
  catch(e){console.warn(e)}sbBusy=false}
 window.sbPush=()=>{if(!SB_ON||!sbCode)return;clearTimeout(sbT);sbT=setTimeout(sbSend,2000)};
@@ -5047,7 +5050,7 @@ const GROUPS={jour:["jour","accueil"],rev:["entrainement","fiches","carnet"],exa
 const SUB={rev:[["entrainement","Par chapitre"],["fiches","Fiches"],["carnet","Carnet d'erreurs"]],exa:[["examen","Examens blancs"],["oral","Oral"],["ecrit","Écrits"]],plus:[["stats","Progression"],["questions","Mes questions et synchro"],["format","Le concours"]]};
 const grpOf=v=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(v))||"jour";
 V.plus=()=>V.stats();
-const APP_VER="13/12/2026 à 20h30";
+const APP_VER="14/12/2026 à 21h14";
 function verCard(){const sw="serviceWorker" in navigator&&location.protocol==="https:";return `<section class="card" style="margin-top:22px"><h3 style="margin-top:0">Version de l'appli</h3><p class="muted" style="margin:0 0 10px">Version du ${APP_VER}. L'appli se met à jour seule à l'ouverture.</p>${sw?`<button class="sec" data-act="forceupd">Forcer la mise à jour</button>`:""}</section>`}
 {const o=V.stats;V.stats=()=>o()+verCard();}
 async function forceUpd(){try{toast("Mise à jour…")}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+"?v="+Date.now()+location.hash)}
@@ -5084,6 +5087,72 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");
  else if(a==="svq"){const f=b.closest(".sv");f.classList.toggle("quiz");f.querySelectorAll("text").forEach(t=>t.classList.remove("shown"));b.textContent=f.classList.contains("quiz")?"Tout afficher":"À compléter";if(f.classList.contains("quiz"))toast("Touchez une étiquette pour la révéler")}},true);
 document.addEventListener("change",ev=>{const t=ev.target;if(t.id==="sessDone"){S.sess=S.sess||{};const d=ymd(Date.now());if(t.checked)S.sess[d]=1;else delete S.sess[d];save();route()}else if(t.id==="fmtC"){S.fmt=t.checked;save()}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")$("zmodal").classList.remove("on")});
+
+/* ---------- Ma séance v4 : jours courts, lecture du Dunod suivie (14/12) ---------- */
+/* S.pg = {code:[pages lues]}, S.rdl = {jour:1} jours avec lecture, S.lastF = {d,c} dernière fiche ouverte par « Ma séance » */
+const tdy=()=>ymd(Date.now());
+function wkPages(w){const out=[];if(!w)return out;
+ w.sci.split(/,\s*/).forEach(seg=>{if(/relire|exercices|révision/i.test(seg)||!/\bp\.\s*\d/.test(seg))return;const m=seg.match(/\b([MCB]\d+)\b/);if(!m)return;
+  const pp=[];seg.replace(/(\d+)\s*-\s*(\d+)/g,(x,a,b)=>{for(let i=+a;i<=+b;i++)pp.push(i)});
+  const o=out.find(x=>x.c===m[1]);if(o)o.p=[...new Set(o.p.concat(pp))].sort((a,b)=>a-b);else if(pp.length)out.push({c:m[1],p:pp})});
+ const rd=S.pg||{};return out.map(x=>({...x,left:x.p.filter(n=>!(rd[x.c]||[]).includes(n))}))}
+const curWeek=()=>{const k=weekIdx();return k>=0&&k<PLAN.length?PLAN[k]:null};
+function pLabel(pp){const r=[];let a=null,b=null;pp.forEach(n=>{if(a!==null&&n===b+1)b=n;else{if(a!==null)r.push(a===b?a:a+"-"+b);a=b=n}});if(a!==null)r.push(a===b?a:a+"-"+b);return "p. "+r.join(" et ")}
+function nextChunk(w){const u=wkPages(w).find(x=>x.left.length);if(!u)return null;const n=u.left.length,size=Math.ceil(n/Math.ceil(n/6));return {c:u.c,pages:u.left.slice(0,size)}}
+function markRead(c,pages){S.pg=S.pg||{};S.pg[c]=[...new Set((S.pg[c]||[]).concat(pages))].sort((a,b)=>a-b);S.rdl=S.rdl||{};S.rdl[tdy()]=1;S.lastF={d:tdy(),c};if(!(S.lastR&&S.lastR.d===tdy()&&S.lastR.c===c))S.lastR={d:tdy(),c,pages};save()}
+/* dernier jour de séance avant aujourd'hui : faut-il lire ce soir ? */
+function lastSessDay(){const t=tdy();const ks=new Set([...Object.keys(S.sess||{}),...Object.keys(S.rdl||{}),...Object.keys(S.days||{}).filter(d=>doneOn(d)>=goal())]);return [...ks].filter(d=>d<t).sort().pop()||null}
+const needRead=()=>{const l=lastSessDay();return !l||!(S.rdl||{})[l]};
+function shortMode(){const w=curWeek();const lr=S.lastR;if(lr&&lr.d===tdy())return {read:{c:lr.c,pages:lr.pages},done:1};const ch=w&&nextChunk(w);return ch&&needRead()?{read:ch}:{rev:1}}
+/* fiche de la veille : la dernière ouverte par la séance avant aujourd'hui, sinon le chapitre de la semaine le plus faible */
+function prevFiche(){const lf=S.lastF;if(lf&&lf.d<tdy()&&FICHES[lf.c])return lf.c;const w=curWeek();const cs=(w?w.s:[]).filter(c=>FICHES[c]&&CH[c]);return cs.sort((a,b)=>(chapStat(a).pct??101)-(chapStat(b).pct??101))[0]||null}
+function weakPool(n=15){const codes=planCodes(),ids=new Set(),out=[];const add=q=>{if(q&&!ids.has(q.id)&&out.length<n){ids.add(q.id);out.push(q)}};
+ shuffle(errList()).slice(0,8).forEach(add);dueList().slice(0,4).forEach(add);
+ const weak=[...codes].filter(c=>chapStat(c).tot&&CH[c]?.m!=="psycho").sort((a,b)=>(chapStat(a).pct??60)-(chapStat(b).pct??60));
+ for(const c of weak){if(out.length>=n)break;pick(all().filter(q=>q.code===c),3,true).forEach(add)}
+ if(out.length<n)dailyPool().forEach(add);return shuffle(out)}
+const ficheOpen=(c,quiz)=>()=>{openFiche(c);if(quiz)setTimeout(()=>{const b=$("fB").querySelector("[data-act=svq]");if(b)b.click()},60)};
+const readStep=(c,pages,l)=>({l:l||`Lire ${c} ${pLabel(pages)} (20 min)`,fiche:c,c,pages,read:pLabel(pages),f:ficheOpen(c)});
+const bilanStep={l:"Bilan (10 min)",f:()=>{S.sess=S.sess||{};S.sess[tdy()]=1;save();if(location.hash==="#bilan")route();else location.hash="bilan"}};
+seance=function(){const k=weekIdx(),dow=new Date().getDay();
+ if(k<0||k>=PLAN.length)return [{l:"Révision du jour",f:()=>startDaily()}];
+ const w=PLAN[k];
+ if(dow===6){const st=wkPages(w).filter(x=>x.left.length).map(x=>readStep(x.c,x.left,`Rattraper ${x.c} ${pLabel(x.left)}`));
+  if(/Français|Dossier/i.test(w.sam))st.push({l:"Épreuve écrite",f:()=>{location.hash="ecrit"}});else if(/Biologie TPPTS/.test(w.sam))st.push({l:"QCM des annales de biologie",f:()=>startPreset(3)});else if(/appli/.test(w.sam))st.push({l:"Examen blanc de l'appli",f:()=>startPreset(0)});return st}
+ if(dow===0){const st=[];if(errList().length)st.push({l:"Carnet d'erreurs",f:()=>start(shuffle(errList()).slice(0,20),"train","Carnet d'erreurs")});st.push({l:"Psychotechniques (15 min)",f:()=>startPreset(4)});return st}
+ const sci=w.s.filter(c=>CH[c]&&chapStat(c).tot);
+ if(dayType()==="long"){const u=wkPages(w).find(x=>x.left.length&&CH[x.c]);const nxt=u?u.c:sci.slice().sort((a,b)=>(chapStat(a).pct??-1)-(chapStat(b).pct??-1))[0];
+  if(nxt){const f=u?readStep(nxt,u.left,"Lecture + fiche "+nxt):{l:"Fiche "+nxt,fiche:nxt,c:nxt,f:ficheOpen(nxt)};
+   return [f,{l:"20 QCM "+nxt,f:()=>start(pick(all().filter(q=>q.code===nxt),20,true),"train",nxt+" · "+CH[nxt].n)},{l:"Révision du jour",f:()=>startDaily()},bilanStep]}
+  return [{l:"Révision du jour",f:()=>startDaily()},bilanStep]}
+ const m=shortMode();
+ if(m.read){const c=m.read.c,qs=all().filter(q=>q.code===c);
+  return [readStep(c,m.read.pages),{l:`QCM ${c} (15 min)`,f:()=>start(qs.length?pick(qs,12,true):dailyPool().slice(0,12),"train","Lecture courte · "+c+(CH[c]?" · "+CH[c].n:""))},bilanStep]}
+ const pf=prevFiche();const st=[];
+ if(pf)st.push({l:`Rappel fiche ${pf} (schéma à compléter)`,fiche:pf,c:pf,f:ficheOpen(pf,true)});
+ st.push({l:"QCM erreurs et points faibles",f:()=>start(weakPool(15),"train","Erreurs et points faibles")},bilanStep);return st};
+seqGo=function(i){const st=SEQ&&SEQ[i];if(!st)return;const pv=SEQ[i-1];if(pv&&pv.pages&&SEQ.i===i-1)markRead(pv.c,pv.pages);SEQ.i=i;st.f();if(run&&!run.fin)run.seq=i;
+ if(st.fiche){if(!st.pages){S.lastF={d:tdy(),c:st.fiche};save()}setTimeout(()=>{const a=$("fA");if(!a)return;
+  a.innerHTML=(st.read?`<p style="margin:0 0 8px"><b>📖 À lire dans le Dunod : ${esc(st.c)} ${esc(st.read)}</b>, puis comparez avec la fiche ci-dessus.</p>`:"")+(SEQ[i+1]?`<button data-act="seqnext">${st.read?"Pages lues":"Fiche revue"} : ${esc(SEQ[i+1].l)}</button>`:st.pages?`<button data-act="seqread">Pages lues</button>`:"")},0)}};
+/* bilan de la séance */
+V.bilan=()=>{const t0=pDate(tdy()).getTime();const qs=Object.values(S.q).filter(s=>(s.last||0)>=t0);const ok=qs.filter(s=>s.lo===1).length;
+ const w=curWeek(),left=wkPages(w).filter(x=>x.left.length),readT=wkPages(w).filter(x=>x.p.length>x.left.length);const nx=nextHint();
+ return `<section class="card"><h2 style="margin-top:0">Bilan de la séance</h2>
+ <p>${qs.length?`<b>${qs.length}</b> question${qs.length>1?"s":""} aujourd'hui, <b>${ok}</b> réussie${ok>1?"s":""} (${Math.round(ok/qs.length*100)} %).`:"Pas de QCM aujourd'hui."}${errList().length?` Carnet d'erreurs : ${errList().length}.`:""}</p>
+ ${w&&(readT.length||left.length)?`<p>📖 Lecture du Dunod cette semaine : ${readT.map(x=>`${esc(x.c)} ${x.p.length-x.left.length}/${x.p.length} pages`).join(", ")||"rien encore"}${left.length?`. Reste ${left.map(x=>esc(x.c)+" "+pLabel(x.left)).join(", ")} (rattrapage samedi si besoin).`:". Tout est lu."}</p>`:""}
+ <p><b>En 10 minutes :</b> sans regarder, dites ou écrivez les 3 idées à retenir de la séance, puis relisez les explications des questions ratées.</p>
+ <p class="muted">${esc(nx)}</p>
+ <div class="row">${errList().length?`<button class="sec" data-go="carnet">Carnet d'erreurs</button>`:""}<button data-go="jour">Terminer</button></div></section>`};
+function nextHint(){const w=curWeek();if(!w)return"";const ch=nextChunk(w);if((S.rdl||{})[tdy()])return "Prochain soir court : rappel de la fiche lue aujourd'hui (schéma à compléter), puis QCM sur les erreurs et les points faibles.";return ch?`Prochain soir court : lecture courte de ${ch.c} ${pLabel(ch.pages)}.`:"Toutes les pages de la semaine sont lues : les soirs courts passent en rappel de fiche et QCM ciblés."}
+/* texte du jour court dans « Aujourd'hui » */
+function shortHtml(){const m=shortMode();if(m.read){const c=m.read.c;return `<p style="margin-top:12px"><b>Environ 45 min, lecture courte :</b> lisez <b>${esc(c)} ${esc(pLabel(m.read.pages))}</b> dans le Dunod (20 min), puis des QCM sur ce chapitre (15 min) et le bilan (10 min). <span class="muted">Pas de lecture depuis la dernière séance : on avance dans les pages de la semaine.</span></p>`}
+ const pf=prevFiche();return `<p style="margin-top:12px"><b>Environ 45 min :</b> ${pf?`rappel de la fiche <b>${esc(pf)}</b> avec le schéma à compléter (10 min), puis `:""}une série de QCM sur vos erreurs et vos points faibles (25 min), puis le bilan (10 min).</p>`}
+function readLine(){const w=curWeek();const u=wkPages(w);if(!u.length||new Date().getDay()===0)return"";
+ return `<p class="muted" style="margin:10px 0 0">📖 Pages Dunod de la semaine : ${u.map(x=>`${esc(x.c)} ${x.p.length-x.left.length}/${x.p.length}${x.left.length?` <button class="ghost" data-act="pgall" data-c="${x.c}" style="padding:2px 6px;min-height:0">déjà lues ?</button>`:" ✓"}`).join(" · ")}</p>`}
+{const TB=todayBlock;todayBlock=()=>{const t=TB();return {...t,html:t.html+readLine()}}}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="pgall"){const u=wkPages(curWeek()).find(x=>x.c===b.dataset.c);if(u)ask(`Marquer ${u.c} ${pLabel(u.left)} comme lues ?`,"La séance du soir en tiendra compte.",()=>{markRead(u.c,u.left);route()})}
+ else if(a==="seqread"){const st=SEQ&&SEQ[SEQ.i];if(st&&st.pages)markRead(st.c,st.pages);$("fmodal").classList.remove("on");route()}});
 
 checkBadges();
 route();
