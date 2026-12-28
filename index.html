@@ -1723,7 +1723,7 @@ const ANN=()=>BANK.filter(q=>q.ann);
 let db=null,uid=null,saveT=null,saving=false,again=false;
 function save(){S.upd=Date.now();window.sbPush&&sbPush();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(db){clearTimeout(saveT);saveT=setTimeout(push,1500)}}
 async function push(){if(!db)return;if(saving){again=true;return}saving=true;
- try{await db.doc("data/users/"+uid+"/state").set({upd:S.upd,q:S.q,exams:S.exams.slice(-80)})}catch(e){console.warn(e)}
+ try{await db.doc("data/users/"+uid+"/state").set({upd:S.upd,q:S.q,exams:S.exams.slice(-80),log:(S.log||[]).slice(-LOG_MAX)})}catch(e){console.warn(e)}
  saving=false;if(again){again=false;push()}}
 async function pushCustom(q){if(!db)return;try{await db.doc("data/users/"+uid+"/lists/custom/"+q.id).set(q)}catch(e){console.warn(e)}}
 async function delCustom(id){if(!db)return;try{await db.doc("data/users/"+uid+"/lists/custom/"+id).delete()}catch(e){console.warn(e)}}
@@ -1734,7 +1734,7 @@ async function delCustom(id){if(!db)return;try{await db.doc("data/users/"+uid+"/
  const snap=await d.doc("data/users/"+uid+"/state").get();
  const cs=await d.collection("data/users/"+uid+"/lists/custom").get();
  db=d;
- if(snap.exists){const r=snap.data();if((r.upd||0)>S.upd){S.q=JSON.parse(JSON.stringify(r.q||{}));S.exams=JSON.parse(JSON.stringify(r.exams||[]));S.upd=r.upd}}
+ if(snap.exists){const r=snap.data();if((r.upd||0)>S.upd){S.q=JSON.parse(JSON.stringify(r.q||{}));S.exams=JSON.parse(JSON.stringify(r.exams||[]));S.log=JSON.parse(JSON.stringify(r.log||[]));S.upd=r.upd}}
  const have=new Set(S.custom.map(q=>q.id));
  const remote=cs.docs.map(x=>JSON.parse(JSON.stringify(x.data())));
  remote.forEach(q=>{if(!have.has(q.id))S.custom.push(q)});
@@ -1787,9 +1787,9 @@ V.accueil=()=>{
   <div class="card preset"><h3>Ajouter vos questions d'annales</h3><p class="muted">Saisissez ou collez les questions de vos annales : elles rejoignent les révisions et les examens.</p><button class="sec" data-go="questions">Mes questions (${S.custom.length})</button></div>
  </div>`};
 
-V.entrainement=()=>`<h2>Travailler par chapitre</h2><p class="muted">Correction immédiate après chaque question. Les chapitres reprennent les codes du plan de révision.</p>${annToggle()}
+V.entrainement=()=>`<h2>Travailler par chapitre</h2><p class="muted">Correction immédiate après chaque question. Les chapitres reprennent les codes du plan de révision.<br><b>Niveau récent</b> : moyenne des deux dernières séries. <b>Depuis le début</b> : toutes les réponses données.</p>${annToggle()}
  <div class="grid">${MAT.map(m=>{const chs=m.ch.filter(([c])=>chapStat(c).tot);if(!chs.length)return"";return `<section class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${m.n}</h3><button class="ghost" data-act="mat" data-m="${m.k}">Tout (20)</button></div>
- ${chs.map(([c,n])=>{const s=chapStat(c);return `<div class="chap"><code>${c}</code><div><div>${esc(n)}</div><div class="muted">${s.seen}/${s.tot} vues${s.pct!=null?" · "+s.pct+" % réussite":""}</div>${barH(s.pct)}</div><div class="row" style="justify-content:flex-end;gap:4px">${FICHES[c]?`<button class="ghost" data-act="fiche" data-c="${c}">Fiche</button>`:""}<button class="sec" data-act="chap" data-c="${c}">Réviser</button></div></div>`}).join("")}</section>`}).join("")}</div>`;
+ ${chs.map(([c,n])=>{const s=chapStat(c);return `<div class="chap"><code>${c}</code><div><div>${esc(n)}</div><div class="muted">${s.seen}/${s.tot} vues</div>${lvlHtml(c)}</div><div class="row" style="justify-content:flex-end;gap:4px">${histBtn(c)}${FICHES[c]?`<button class="ghost" data-act="fiche" data-c="${c}">Fiche</button>`:""}<button class="sec" data-act="chap" data-c="${c}">Réviser</button></div></div>`}).join("")}</section>`}).join("")}</div>`;
 
 const PRESETS=[
  {t:"Examen blanc scientifique (technicien)",d:"60 questions, 20 par partie (mathématiques, chimie, biologie), en 2 h, avec une note sur 20 par partie comme sur la copie. L'épreuve réelle (coef. 3) mêle QCM, questions à réponse courte et problèmes.",mats:SCI,n:60,min:120},
@@ -1854,7 +1854,7 @@ function clist(f){f=f.toLowerCase();const l=S.custom.filter(q=>!f||q.q.toLowerCa
 
 V.stats=()=>`<h2>Progression</h2>
  <div class="grid">${MAT.filter(m=>matStat(m.k).tot).map(m=>{const s=matStat(m.k);return `<section class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${m.n}</h3><b>${s.pct==null?"–":s.pct+" %"}</b></div><p class="muted" style="margin:4px 0 8px">${s.seen}/${s.tot} questions vues · ${s.n} réponses</p>
- ${m.ch.filter(([c])=>chapStat(c).tot).map(([c,n])=>{const x=chapStat(c);return `<div class="mrow"><span>${c} <span class="muted">${esc(n)}</span></span>${barH(x.pct)}<small>${x.pct==null?"–":x.pct+" %"}</small></div>`}).join("")}</section>`}).join("")}</div>
+ ${m.ch.filter(([c])=>chapStat(c).tot).map(([c,n])=>statLine(c,n)).join("")}</section>`}).join("")}</div>
  <h2 style="margin-top:30px">Points faibles</h2>${weak()}
  <h2 style="margin-top:30px">Historique des examens</h2>${S.exams.length?histTable(50):`<p class="muted">Aucun examen blanc pour l'instant.</p>`}
  <div style="margin-top:30px"><button class="sec" data-act="reset" style="color:var(--ko)">Remettre la progression à zéro</button></div>`;
@@ -1907,18 +1907,18 @@ function draw(){const app=$("app");if(run.fin){document.body.classList.remove("i
  if(it.done&&!exam){requestAnimationFrame(()=>{const n=document.querySelector('[data-act=next],[data-act=finish]');n&&n.scrollIntoView({block:"nearest",behavior:"smooth"})})}else window.scrollTo({top:0})}
 const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function finish(){clearInterval(timerI);run.fin=true;clearRun();run.used=Math.round((Date.now()-run.t0)/1000);
- if(run.mode==="exam"){let raw=0,ok=0;const by={};
+ if(run.mode==="exam"){let raw=0,ok=0;const by={},an={};
   run.items.forEach(it=>{const g=same(it.sel,it.q.a);it.done=true;const c=it.q.code;by[c]=by[c]||[0,0];by[c][1]++;
-   if(it.sel.length){record(it.q,g);if(g){raw++;ok++;by[c][0]++}else raw-=run.pen}});
+   if(it.sel.length){an[c]=(an[c]||0)+1;record(it.q,g);if(g){raw++;ok++;by[c][0]++}else raw-=run.pen}});
   checkBadges();run.ok=ok;run.note=Math.max(0,raw)/run.items.length*20;
-  S.exams.push({t:Date.now(),title:run.title,note:run.note,ok,nq:run.items.length,used:run.used,pen:run.pen,by})}
+  S.exams.push({t:Date.now(),title:run.title,note:run.note,ok,nq:run.items.length,used:run.used,pen:run.pen,by,an})}
  else{run.ok=run.items.filter(it=>it.done&&same(it.sel,it.q.a)).length;run.nq=run.items.filter(it=>it.done).length}
  save();draw()}
 function results(){const exam=run.mode==="exam";const by={};run.items.forEach(it=>{const c=it.q.code;by[c]=by[c]||[0,0];if(exam||it.done){by[c][1]++;if(same(it.sel,it.q.a))by[c][0]++}});
  const nq=exam?run.items.length:run.nq;
  return `<div class="hero"><section class="card"><span class="tag">${esc(run.title)}</span>
   ${exam?`<div class="score">${run.note.toFixed(1).replace(".",",")}<span style="font-size:.4em">/20</span></div><p>${run.ok} bonnes réponses sur ${nq}, en ${fmt(run.used*1000)}${run.pen?` · ${String(run.pen).replace(".",",")} point retiré par erreur`:""}.${run.note<5?" <b style='color:var(--ko)'>Sous la note éliminatoire de 5/20.</b>":""}</p>`
-  :`<div class="score">${run.ok}<span style="font-size:.4em">/${nq}</span></div><p>bonnes réponses.</p>`}
+  :`<div class="score">${run.ok}<span style="font-size:.4em">/${nq}</span></div><p>bonnes réponses.</p>${lvlRes(by)}`}
   <div class="row"><button data-act="home">Retour à l'accueil</button>${run.items.some(it=>!same(it.sel,it.q.a)&&(exam||it.done))?`<button class="sec" data-act="redo">Refaire les erreurs</button>`:""}</div></section>
   <section class="card">${(()=>{const bm={};Object.entries(by).forEach(([c,[o,n]])=>{const m=CH[c]?.m||"autre";bm[m]=bm[m]||[0,0];bm[m][0]+=o;bm[m][1]+=n});const e=Object.entries(bm).filter(([,v])=>v[1]);return exam&&e.length>1?`<h3>Note par partie</h3><div class="kpis" style="margin-bottom:16px">${e.map(([m,[o,n]])=>`<div class="kpi"><b>${(o/n*20).toFixed(1).replace(".",",")}</b><span>${esc(MATN[m]||m)} /20</span></div>`).join("")}</div>`:""})()}<h3>Par chapitre</h3>${Object.entries(by).filter(([,v])=>v[1]).map(([c,[o,n]])=>{const p=Math.round(o/n*100);return `<div class="mrow"><span>${esc(c)} <span class="muted">${esc(CH[c]?.n||"")}</span></span>${barH(p)}<small>${o}/${n}</small></div>`}).join("")}</section></div>
   ${exam?`<h2>Correction</h2><div class="list">${run.items.map((it,k)=>{const g=same(it.sel,it.q.a);return `<div class="item"><div class="row"><b>${k+1}. ${g?"✔":it.sel.length?"✘":"Sans réponse"}</b><span class="tag">${esc(it.q.code)}</span></div><p style="margin:6px 0;font-weight:600;white-space:pre-wrap">${esc(it.q.q)}</p><p style="margin:0">${it.q.c.map((c,i)=>`<span style="${it.q.a.includes(i)?"color:var(--ok);font-weight:600":it.sel.includes(i)?"color:var(--ko);text-decoration:line-through":""}">${esc(c)}</span>`).join(" · ")}</p>${it.q.e?`<p class="muted" style="margin:6px 0 0">${esc(it.q.e)}${!g&&FICHES[it.q.code]?` <button class="ghost" data-act="fiche" data-c="${esc(it.q.code)}">Revoir la fiche</button>`:""}${FLAG("question",it.q.id,it.q.code+" : "+it.q.q.slice(0,90))}</p>`:""}</div>`}).join("")}</div>`:""}`}
@@ -1978,11 +1978,11 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act],[da
  else if(act==="delq"){ask("Supprimer cette question ?","Sa progression sera aussi effacée.",()=>{S.custom=S.custom.filter(x=>x.id!==d.id);(S.deleted=S.deleted||[]).push(d.id);delete S.q[d.id];save();delCustom(d.id);route()})}
  else if(act==="bulk"){const l=parseBulk($("bt").value,$("bc").value);if(!l.length){toast("Aucune question reconnue : vérifiez le format");return}
   S.custom.push(...l);save();l.forEach(pushCustom);route();toast(l.length+" question"+(l.length>1?"s importées":" importée"))}
- else if(act==="copybk"){const t=JSON.stringify({v:1,q:S.q,exams:S.exams,custom:S.custom});$("bk").value=t;navigator.clipboard?.writeText(t).then(()=>toast("Sauvegarde copiée"),()=>{$("bk").select();toast("Sélectionnée : copiez-la")})}
+ else if(act==="copybk"){const t=JSON.stringify({v:1,q:S.q,exams:S.exams,custom:S.custom,log:S.log||[]});$("bk").value=t;navigator.clipboard?.writeText(t).then(()=>toast("Sauvegarde copiée"),()=>{$("bk").select();toast("Sélectionnée : copiez-la")})}
  else if(act==="loadbk"){try{const x=JSON.parse($("bk").value);const have=new Set(S.custom.map(q=>q.id));const add=(x.custom||[]).filter(q=>q&&q.id&&q.q&&Array.isArray(q.c)&&Array.isArray(q.a)&&!have.has(q.id));
   S.custom.push(...add);add.forEach(pushCustom);for(const[k,v]of Object.entries(x.q||{}))if(!S.q[k]||(v.last||0)>(S.q[k].last||0))S.q[k]=v;
-  const ts=new Set(S.exams.map(e=>e.t));(x.exams||[]).forEach(e=>{if(!ts.has(e.t))S.exams.push(e)});S.exams.sort((a,b)=>a.t-b.t);save();route();toast("Sauvegarde restaurée")}catch(e){toast("Texte de sauvegarde illisible")}}
- else if(act==="reset"){ask("Remettre la progression à zéro ?","Scores, historique et carnet d'erreurs seront effacés. Vos questions ajoutées sont conservées.",()=>{S.q={};S.exams=[];save();route()})}
+  const ts=new Set(S.exams.map(e=>e.t));(x.exams||[]).forEach(e=>{if(!ts.has(e.t))S.exams.push(e)});S.exams.sort((a,b)=>a.t-b.t);mergeLog(x.log);save();route();toast("Sauvegarde restaurée")}catch(e){toast("Texte de sauvegarde illisible")}}
+ else if(act==="reset"){ask("Remettre la progression à zéro ?","Scores, historique et carnet d'erreurs seront effacés. Vos questions ajoutées sont conservées.",()=>{S.q={};S.exams=[];S.log=[];save();route()})}
 });
 function examPickM(pool,n,mats){if(mats.length<2)return examPick(pool,n);const per=Math.floor(n/mats.length);let out=[];mats.forEach((m,i)=>{out=out.concat(examPick(pool.filter(q=>CH[q.code]?.m===m),i===mats.length-1?n-per*(mats.length-1):per))});return out.sort((a,b)=>mats.indexOf(CH[a.code].m)-mats.indexOf(CH[b.code].m))}
 function examPick(pool,n){const by={};shuffle(pool).forEach(q=>{(by[q.code]=by[q.code]||[]).push(q)});const out=[];const keys=Object.keys(by);
@@ -4778,7 +4778,7 @@ const pDate=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const dFR=(s,o={day:"numeric",month:"long"})=>pDate(s).toLocaleDateString("fr-FR",o);
 function weekIdx(t=Date.now()){const today=ymd(t);let k=-1;PLAN.forEach((w,i)=>{if(w.d<=today)k=i});if(k>=0&&(pDate(today)-pDate(PLAN[k].d))/DAY>=7)return PLAN.length;return k}
 const chipC=c=>`<span class="tag">${esc(c)} · ${esc(CH[c]?.n||FNAME[c]||"")}</span>`;
-function chapLine(c,label){const s=chapStat(c),f=FICHES[c];return `<div class="chap"><code>${c}</code><div><div>${esc(CH[c]?.n||FNAME[c]||c)}</div>${dunod(c)?`<div class="muted" style="font-size:13px">📖 ${esc(dunod(c))}</div>`:""}<div class="muted">${s.tot?`${s.seen}/${s.tot} vues${s.pct!=null?" · "+s.pct+" % (objectif 70 %)":""}`:"Pas de QCM : se travaille à l'écrit"}</div>${s.tot?barH(s.pct):""}</div><div class="row" style="justify-content:flex-end">${f?`<button class="ghost" data-act="fiche" data-c="${c}">Fiche</button>`:""}${s.tot?`<button class="sec" data-act="chap" data-c="${c}">${label||"20 QCM"}</button>`:/^F/.test(c)?`<button class="sec" data-go="ecrit">Sujets de français</button>`:""}</div></div>`}
+function chapLine(c,label){const s=chapStat(c),f=FICHES[c];return `<div class="chap"><code>${c}</code><div><div>${esc(CH[c]?.n||FNAME[c]||c)}</div>${dunod(c)?`<div class="muted" style="font-size:13px">📖 ${esc(dunod(c))}</div>`:""}<div class="muted">${s.tot?`${s.seen}/${s.tot} vues${s.pct!=null?" · objectif 70 %":""}`:"Pas de QCM : se travaille à l'écrit"}</div>${s.tot?lvlHtml(c):""}</div><div class="row" style="justify-content:flex-end">${f?`<button class="ghost" data-act="fiche" data-c="${c}">Fiche</button>`:""}${s.tot?`<button class="sec" data-act="chap" data-c="${c}">${label||"20 QCM"}</button>`:/^F/.test(c)?`<button class="sec" data-go="ecrit">Sujets de français</button>`:""}</div></div>`}
 function dayType(){const t=ymd(Date.now());return S.day&&S.day.d===t?S.day.t:"long"}
 function todayBlock(){
  const k=weekIdx(),now=new Date(),dow=now.getDay();
@@ -4909,6 +4909,7 @@ function mergeIn(x){if(!x)return;
  S.sess=Object.assign({},x.sess||{},S.sess||{});S.rdl=Object.assign({},x.rdl||{},S.rdl||{});
  S.pg=S.pg||{};for(const[c,p]of Object.entries(x.pg||{}))S.pg[c]=[...new Set((S.pg[c]||[]).concat(p||[]))].sort((a,b)=>a-b);
  S.bil=S.bil||{};for(const[d,v]of Object.entries(x.bil||{}))if(!S.bil[d]||(v&&(v.t||0)>(S.bil[d].t||0)))S.bil[d]=v;
+ mergeLog(x.log);
  if(x.late&&(!S.late||x.late.d>S.late.d||(x.late.d===S.late.d&&x.late.n>S.late.n)))S.late=x.late;
  ["lastF","lastR"].forEach(k=>{if(x[k]&&(!S[k]||x[k].d>S[k].d))S[k]=x[k]});
  if((x.upd||0)>(S.upd||0)){["goal","pen","annIn","day","oral"].forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}}
@@ -4917,7 +4918,7 @@ async function sbPull(){if(!SB_ON||!sbCode)return;try{const r=await rpc("get_pro
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await sbSend();if(!run)route();sbStatus("Progression synchronisée entre vos appareils (dernière synchro à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+").")}
  catch(e){console.warn(e);sbStatus("Synchronisation impossible pour l'instant (hors ligne ?) : la progression reste enregistrée sur cet appareil.")}}
 async function sbSend(){if(!SB_ON||!sbCode)return;if(sbBusy){clearTimeout(sbT);sbT=setTimeout(sbSend,1500);return}sbBusy=true;
- try{const d={v:1,upd:S.upd=Math.max(S.upd||0,Date.now()),seen:Date.now(),q:S.q,exams:S.exams.slice(-150),custom:S.custom,deleted:S.deleted||[],days:S.days||{},badges:S.badges||{},goal:S.goal,pen:S.pen,annIn:S.annIn,day:S.day,oral:S.oral||{},oralRuns:S.oralRuns||[],redac:S.redac||{},sess:S.sess||{},rdl:S.rdl||{},pg:S.pg||{},lastF:S.lastF||null,lastR:S.lastR||null,late:S.late||null,bil:S.bil||{}};
+ try{const d={v:1,upd:S.upd=Math.max(S.upd||0,Date.now()),seen:Date.now(),q:S.q,exams:S.exams.slice(-150),custom:S.custom,deleted:S.deleted||[],days:S.days||{},badges:S.badges||{},goal:S.goal,pen:S.pen,annIn:S.annIn,day:S.day,oral:S.oral||{},oralRuns:S.oralRuns||[],redac:S.redac||{},sess:S.sess||{},rdl:S.rdl||{},pg:S.pg||{},lastF:S.lastF||null,lastR:S.lastR||null,late:S.late||null,log:S.log||[],bil:S.bil||{}};
   await rpc("put_progress",{p_code:sbCode,p_data:d,p_upd:d.upd});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
  catch(e){console.warn(e)}sbBusy=false}
 window.sbPush=()=>{if(!SB_ON||!sbCode)return;clearTimeout(sbT);sbT=setTimeout(sbSend,2000)};
@@ -5052,7 +5053,7 @@ const GROUPS={jour:["jour","accueil"],rev:["entrainement","fiches","carnet"],exa
 const SUB={rev:[["entrainement","Par chapitre"],["fiches","Fiches"],["carnet","Carnet d'erreurs"]],exa:[["examen","Examens blancs"],["oral","Oral"],["ecrit","Écrits"]],plus:[["stats","Progression"],["questions","Mes questions et synchro"],["format","Le concours"]]};
 const grpOf=v=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(v))||"jour";
 V.plus=()=>V.stats();
-const APP_VER="28/12/2026 à 21h43";
+const APP_VER="28/12/2026 à 22h16";
 function verCard(){const sw="serviceWorker" in navigator&&location.protocol==="https:";return `<section class="card" style="margin-top:22px"><h3 style="margin-top:0">Version de l'appli</h3><p class="muted" style="margin:0 0 10px">Version du ${APP_VER}. L'appli se met à jour seule à l'ouverture.</p>${sw?`<button class="sec" data-act="forceupd">Forcer la mise à jour</button>`:""}</section>`}
 {const o=V.stats;V.stats=()=>o()+verCard();}
 async function forceUpd(){try{toast("Mise à jour…")}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+"?v="+Date.now()+location.hash)}
@@ -5190,6 +5191,40 @@ document.addEventListener("input",ev=>{const t=ev.target;if(t.id!=="bilErr"&&t.i
 /* au début de la séance suivante : dans « Aujourd'hui » et dans la fiche de rappel */
 {const TB2=todayBlock;todayBlock=()=>{const t=TB2();const b=lastBil();if(!b||new Date().getDay()===6)return t;return {...t,html:bilBox(b)+t.html}}}
 {const SG=seqGo;seqGo=function(i){SG(i);const st=SEQ&&SEQ[i];const b=lastBil();if(st&&st.fiche&&b&&i===0)setTimeout(()=>{const a=$("fA");if(a)a.insertAdjacentHTML("afterbegin",bilBox(b))},10)}}
+
+/* ---------- niveau par chapitre : niveau récent + moyenne depuis le début + historique des scores (28/12) ---------- */
+/* S.log = [{t:début de la série, ti:titre, by:{code:[bonnes,réponses]}}], écrit à chaque réponse (une série quittée en route compte aussi).
+   Les examens blancs sont lus dans S.exams (champ by), donc ceux déjà passés comptent. Champ an = questions répondues par chapitre :
+   les questions laissées sans réponse ne comptent pas, comme dans la moyenne depuis le début (inconnu pour les examens d'avant le 29/12). */
+const LOG_MAX=600,LV_MIN=10,LV_SER=2,LV_N=20;
+function mergeLog(l){const m=new Map();const tot=e=>Object.values(e.by).reduce((a,v)=>a+v[1],0);
+ (S.log||[]).concat(l||[]).forEach(e=>{if(!e||!e.t||!e.by)return;const o=m.get(e.t);if(!o||tot(e)>tot(o))m.set(e.t,e)});
+ S.log=[...m.values()].sort((a,b)=>a.t-b.t).slice(-LOG_MAX)}
+function logAns(q,ok){S.log=S.log||[];let e=S.log.find(x=>x.t===run.t0);if(!e){e={t:run.t0,ti:run.title,by:{}};S.log.push(e);if(S.log.length>LOG_MAX)S.log=S.log.slice(-LOG_MAX)}
+ const v=e.by[q.code]=e.by[q.code]||[0,0];v[1]++;if(ok)v[0]++}
+{const R0=record;record=function(q,ok){R0(q,ok);if(run&&run.mode==="train")logAns(q,ok)}}
+/* séries où le chapitre apparaît, la plus récente d'abord ; err = série faite seulement ou surtout de questions déjà ratées */
+function chapHist(c){const f=(l,ex)=>(l||[]).filter(e=>e&&e.by&&Array.isArray(e.by[c])&&(e.an?e.an[c]:e.by[c][1])>0).map(e=>{const ti=(ex?e.title:e.ti)||"Série";return {t:e.t,ti,ok:e.by[c][0],n:e.an?e.an[c]:e.by[c][1],bl:e.an?e.by[c][1]-e.an[c]:0,ex,err:!ex&&/erreurs/i.test(ti)}});
+ return f(S.log,false).concat(f(S.exams,true)).sort((a,b)=>b.t-a.t)}
+/* niveau récent : les 2 dernières séries, en remontant plus loin tant qu'elles font moins de 20 questions ; rien sous 10 questions.
+   Petit chapitre (moins de 10 questions en banque) : seuils ramenés à sa taille. */
+const lvMin=c=>Math.min(LV_MIN,Math.max(3,chapStat(c).tot));
+function chapRecent(c){const mn=lvMin(c),enough=mn<LV_MIN?2*mn:LV_N;let ok=0,n=0,k=0;for(const h of chapHist(c)){if(h.err)continue;if(k>=LV_SER&&n>=enough)break;ok+=h.ok;n+=h.n;k++}
+ return n>=mn?{ok,n,k,pct:Math.round(ok/n*100)}:null}
+function lvTrend(r,p){if(!r||p==null)return"";const d=r.pct-p;return d>=5?` <span title="en progrès" aria-label="en progrès">↗</span>`:d<=-5?` <span title="en baisse" aria-label="en baisse">↘</span>`:""}
+function lvlHtml(c){const s=chapStat(c);if(!s.n)return barH(null);const r=chapRecent(c);
+ return `<div class="lv"><span>Niveau récent</span>${barH(r?r.pct:null)}<small>${r?`<b>${r.pct} %</b>${lvTrend(r,s.pct)}`:"–"}</small></div><div class="lv"><span>Depuis le début</span>${barH(s.pct)}<small>${s.pct} %</small></div>`}
+const histBtn=c=>chapHist(c).length?`<button class="ghost" data-act="hist" data-c="${esc(c)}">Scores</button>`:"";
+function statLine(c,name){const s=chapStat(c);if(!s.n)return `<div class="mrow"><span>${c} <span class="muted">${esc(name)}</span></span>${barH(null)}<small>–</small></div>`;
+ return `<div class="chap"><code>${c}</code><div><div>${esc(name)}</div>${lvlHtml(c)}</div><div class="row" style="justify-content:flex-end">${histBtn(c)}</div></div>`}
+function lvlRes(by){return Object.entries(by).filter(([c,v])=>v[1]>=lvMin(c)).map(([c])=>{const r=chapRecent(c),s=chapStat(c);return r&&s.pct!=null?`<p class="muted" style="margin:6px 0">${esc(c)} : niveau récent <b>${r.pct} %</b>${lvTrend(r,s.pct)}, ${s.pct} % depuis le début.</p>`:""}).join("")}
+function openHist(c){const l=chapHist(c),r=chapRecent(c),s=chapStat(c);$("fT").textContent=c+" · "+(CH[c]?.n||"");
+ $("fB").innerHTML=lvlHtml(c)+`<p class="muted">${r?`Niveau récent : ${r.ok} bonnes réponses sur ${r.n}, ${r.k>1?`sur les ${r.k} dernières séries`:"sur la dernière série"}.`:`Le niveau récent s'affiche à partir de ${lvMin(c)} questions du chapitre.`} Depuis le début : ${s.ok} sur ${s.n}.</p>
+ <div class="scroll"><table><thead><tr><th>Date</th><th>Série</th><th>Score</th></tr></thead><tbody>${l.slice(0,40).map(h=>`<tr><td style="white-space:nowrap">${new Date(h.t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</td><td>${esc(h.ti)}${h.err?`<br><span class="muted">hors niveau récent</span>`:""}${h.bl?`<br><span class="muted">${h.bl} sans réponse</span>`:""}</td><td style="white-space:nowrap">${h.ok}/${h.n} · ${Math.round(h.ok/h.n*100)} %${barH(Math.round(h.ok/h.n*100))}</td></tr>`).join("")}</tbody></table></div>
+ ${l.length>40?`<p class="muted">Les 40 plus récentes sur ${l.length}.</p>`:""}<p class="muted">Seules les questions de ce chapitre sont comptées. Les séries d'avant le 29 décembre 2026 n'ont pas été gardées, sauf les examens blancs.</p>`;
+ $("fA").innerHTML=!run&&s.tot?`<button data-act="chap" data-c="${esc(c)}">20 QCM sur ce chapitre</button>`:"";$("fmodal").classList.add("on");$("fmodal").querySelector("[data-act=fclose]").focus()}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act=hist]");if(b)openHist(b.dataset.c)});
+document.head.insertAdjacentHTML("beforeend",`<style>.lv{display:grid;grid-template-columns:7.6em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:13px;margin-top:4px}.lv>span{color:var(--mute)}.lv small{text-align:end;font-size:13px;white-space:nowrap}.lv .bar,.chap .lv .bar{margin:0;height:8px}</style>`);
 
 checkBadges();
 route();
